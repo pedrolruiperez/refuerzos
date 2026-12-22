@@ -1,0 +1,201 @@
+.table{
+font-size: 15px;
+}
+.table>:not(caption)>*>* {
+padding: .2rem .2rem;      /* padding: .3rem .3rem;  PEDRO  * */
+}
+
+.form-select {
+font-size: 0.8rem;
+    font-weight: 400;
+    /* line-height: 1.5; */
+padding: .25rem 0.25rem .25rem .25rem;
+}  */
+
+/* .col-12 {
+    width: 100%;
+} */
+
+.navbar-brand {
+  color: rgb(40, 12, 165);
+  text-decoration: none;
+
+}
+
+
+
+.form-check-input:checked {
+  background-color: rgb(17, 18, 87);
+  border-color: rgb(40, 12, 165);
+ 
+}
+
+
+.form-select:focus {
+  border-color: rgb(40, 12, 165);
+  outline: 0;
+  box-shadow: 0 0 0 .25rem rgba(40, 12, 165, 0.212);
+}
+
+.form-control:focus {
+  color: rgba(40, 12, 165, 0.582);
+  border-color: rgb(40, 12, 165);
+  outline: 0;
+  box-shadow: 0 0 0 .15rem rgba(13, 110, 253, .25)
+}
+
+.card-header {
+  color: rgb(40, 12, 165);
+  background-color: rgba(40, 12, 165, 0.116);
+  border-bottom: var(--bs-card-border-width) solid var(--bs-card-border-color)
+}
+
+.equation {
+  visibility: hidden;
+  /* Cambio IA: he quitado display: none */
+}
+
+.eq-aux {
+  flex: 1;
+}
+
+.d-inline-flex {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 40px;
+  width: 100%;
+}
+
+.equation mjx-container[jax="CHTML"][display="true"] {
+  text-align: left;
+}
+
+
+.cumple {
+  color: rgb(13, 160, 13);
+}
+
+.no-cumple {w
+  color: rgba(116, 5, 10, 0.959);
+}
+
+
+
+.table-form th {
+  white-space: nowrap;
+  text-align: right;
+  background-color:  rgba(40, 12, 165, 0.116);
+  padding: 2px;
+}
+
+.table-bordered th {
+  
+   padding: 2px !important; 
+}
+
+.card-title {
+  margin-bottom: 0;
+
+}
+
+.navbar-brand {
+  max-width: 60%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-left: 15px;
+  font-weight: bold;
+}
+
+.equations-ready .equation {
+  visibility: visible;
+}
+
+.radio-td {
+  white-space: nowrap;
+    font-weight: normal;
+
+  /* Camnio IA: text-wrap: nowrap             */
+}
+
+.table-nonfluid {
+  width: auto !important;
+}
+
+td:nth-child(5),
+td:nth-child(12),
+td:nth-child(13),
+td:nth-child(14) {
+  max-width: 120px;
+}
+
+.cumple-flex {
+  display: flex;
+  justify-content: space-between;
+}
+
+.floating-window {
+  /* Bloque de CSS que define una ventana flotante        */
+  position: fixed;
+  /* Diferencias entre relative, absolute, fixed, o sticky ???*/
+  /* top: 65px; */
+  top: 405px;
+  /* Separa la ventana 55 píxeles del borde superior del navegador*/
+  left: 45%;  /*calc(100% - 650px);*/
+  /* La posiciona a la derecha de la ventana -492px*/
+  width: 987px;
+  bottom: 95;
+
+  /* Ancho ventana*/
+  z-index: 1080;
+  /* above most Bootstrap elements */
+  /* Indica nivel de apilamineto*/
+  /*box-shadow: 0 10px 30px rgba(0, 0, 0, .2);*/
+  /* efectos de sombra alrededor del marco*/
+  user-select: none;
+  /* Evita que el usuario pueda seleccionar el texto dentro de esa ventana*/
+}
+
+.floating-window.minimized .card-body {
+  /* Si el elemento principal (.floating-window) tiene activada la clase .minimized, busca cualquier elemento dentro llamado .card-body y le aplica display: none.*/
+  display: none;
+}
+
+.floating-window .window-titlebar {
+  /* Busca la barra de título que está dentro de la ventana flotante y cambia el cursor */
+  cursor: move;
+}
+
+.floating-window .card-body {
+  /* el estilo se aplica al elemento .card-body que está dentro de  .floating-window*/
+  padding: 0px;
+  /* Elimina el espacio interior*/
+}
+
+.floating-window .btn-icon {
+  width: 20px;
+  height: 20px;
+  padding: 0;.
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.floating-window canvas {
+  display: block;
+  width: 100%;
+  height:460px;
+  /* CSS size */
+  background: #fff;
+  /*border-radius: 0rem;*/
+  border: 1px solid rgba(40, 12, 141, 0.877);
+}
+
+#table-geometry td {
+  width: 4em;
+}
+
+td {
+    height: 10px; /* Altura fija */
+    padding: 0; /* Evita que el relleno aumente la altura */
+}

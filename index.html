@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculo refuerzos vigas metalicas con perfiles metalicos</title>
+
+  <!-- Bootstrap 5 CSS (CDN)   -->
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+
+  <!--
+  <link rel="stylesheet" href="https://bootswatch.com/5/cosmo/bootstrap.min.css">
+  In <head>, add Bootstrap Icons once -->
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+
+<body>
+  <nav class="navbar navbar-light bg-light">
+    <a class="navbar-brand" href="#"> CALCULO REFUERZOS DE VIGAS METALICAS</a>
+    <div>
+      <!-- Trigger button for Recomendaciones -->
+      <!-- <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal"
+        data-bs-target="#recomendacionesModal">
+        RECOMENDACIONES
+      </button> -->
+      <!-- Trigger button for Variables Auxiliares -->
+      <!-- <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal"
+        data-bs-target="#variablesAuxiliaresModal">
+        VARIABLES AUXILIARES
+      </button> -->
+      <!-- Trigger button for Consideraciones-->
+      <!-- <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal"
+        data-bs-target="#consideracionesModal">
+        CONSIDERACIONES
+      </button>-->
+    </div>
+  </nav>
+
+  <form id="configForm" novalidate style="justify-content: space-between; display: flex;" class="container-fluid">
+
+    <!-- caja de PERFIL EXISTENTE, Propiedades, REFUERZO, PERFIL DE REFUERZO, Propiedades, PLATABANDA, Propiedades -->
+    <div style="width: 45%;" class="row g-0">
+      <div id="configForm1" class="table-form mt-2 confi">
+        <div class="table-responsive">
+          <!-- PERFIL EXISTENTE -->
+          <table class="table table-bordered align-middle text-end table-nonfluid">
+            <thead class="table-light">
+              <tr>
+                <th style="background-color: #304dad8a; text-align: left;" colspan="4"> PERFIL EXISTENTE</th>
+              </tr>
+              <tr style="text-align: left;">
+                <td style="width: 6em;">Perfil</td>
+                <td style="width: 6em;">Acero</td>
+                <td style="width: 15em;">Serie</td>
+                <td style="width: 6em;">Luz (m)</td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <!-- <td scope="row">Perfil</td> -->
+                <td>
+                  <select class="form-select" id="p1_acero" name="p1_acero" required>
+                    <option value="S235">S 235</option>
+                    <option value="S275" selected>S 275</option>
+                    <option value="S355">S 355</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="form-select" id="p1_perfil" name="p1_perfil" required>
+                    <option value="IPE" selected>IPE</option>
+                    <option value="IPN">IPN</option>
+                    <option value="HEA">HEA</option>
+                    <option value="HEB">HEB</option>
+                    <option value="HEM">HEM</option>
+                    <option value="SAH">SAH
+                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SOCIEDAD
+                      DE ALTOS
+                      HORNOS Y FÁBRICA DE HIERROS Y ACEROS
+                      DE BILBAO</option>
+                    <option value="FFD">FFD
+                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FÁBRICA
+                      DE LA
+                      FELGUERA, DURO Y CIA </option>
+                    <option value="SMFC">SMFC &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SOCIEDAD
+                      MATERIAL
+                      PARA
+                      FERROCARRILES Y CONSTRUCCIONES
+                    </option>
+                    <option value="SMDF">SMDF &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SOCIEDAD METALÚRGICA
+                      DURO FELGUERA
+                    </option>
+                    <option value="THC"> THC
+                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TORRAS
+                      HERRERÍA Y
+                      CONSTRUCCIONES</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="form-select" id="p1_dim" name="p1_dim" data-dynamic-list="dimensiones_p1" required>
+                    <option value="" selected disabled>— Dependiente —</option>
+                  </select>
+                </td>
+                <td>
+                  <input type="number" style="text-align: right; height: 25px;" class="form-control" id="Luz" name="Luz"
+                    value="5.00" min="0.50" step="0.01">
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- PERFIL EXISTENTE  Propiedades -->
+          <table class="table table-bordered align-left text-end table-nonfluid" id="table-geometry-PE1">
+            <thead class="table-light">
+              <tr>
+                <th style="background-color:  #304dad4d; text-align: left; width: 50em; font-weight: normal;"
+                  colspan="14">Propiedades
+                  geométricas </th>
+              </tr>
+              <tr>
+                <td>h</td>
+                <td>b</td>
+                <td>t<sub>w</sub></td>
+                <td>t<sub>f</sub></td>
+                <td>A</td>
+                <td>I<sub>y</sub></td>
+                <td>W<sub>el,y</sub></td>
+                <td>W<sub>pl,y</sub></td>
+                <td>i<sub>y</sub></td>
+                <td>I<sub>z</sub></td>
+                <td>W<sub>el,z</sub></td>
+                <td>W<sub>pl,z</sub></td>
+                <td>i<sub>z</sub></td>
+                <td>y<sub>cdg</sub></td>
+              </tr>
+
+              <tr style="font-size: 0.7em;">
+                <td>mm</td>
+                <td>mm</td>
+                <td>mm</td>
+                <td>mm</td>
+                <td>cm<sup>2</sup></td>
+                <td>cm<sup>4</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+                <td>cm<sup>4</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+                <td>cm</td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="h_p1"></td>
+                <td id="b_p1"></td>
+                <td id="tw_p1"></td>
+                <td id="tf_p1"></td>
+                <td id="A_p1"></td>
+                <td id="Iy_p1"></td>
+                <td id="Wey_p1"></td>
+                <td id="Wpy_p1"></td>
+                <td id="iy_p1"></td>
+                <td id="Iz_p1"></td>
+                <td id="Wez_p1"></td>
+                <td id="Wpz_p1"></td>
+                <td id="iz_p1"></td>
+                <td id="cdg_y_p1"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- <br> <br> <br> <br> <br> <br> -->
+
+          <br>
+          <!-- REFUERZO-->
+          <table class="table table-bordered align-middle text-end table-nonfluid ">
+            <thead class="table-light">
+              <tr style="background-color:  #720a6162;">
+                <th style="text-align: left;">REFUERZO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="radio-td">
+                  <div class="form-check form-check-inline radio-td">
+                    <input class="form-check-input" type="radio" name="Refuerzo" value="1" checked id="check1">
+                    <label class="form-check-label" for="check1">
+                      Sin refuerzos
+                    </label>
+                  </div>
+                  <div class="form-check form-check-inline radio-td">
+                    <input class="form-check-input" type="radio" name="Refuerzo" value="2" id="check2">
+                    <label class="form-check-label" for="check2">
+                      ½perfil o viga T
+                    </label>
+                  </div>
+                  <div class="form-check form-check-inline radio-td">
+                    <input class="form-check-input" type="radio" name="Refuerzo" value="3" id="check3">
+                    <label class="form-check-label" for="check3">
+                      Platabanda
+                    </label>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- PERFIL DE REFUERZO-->
+          <table class="table table-bordered align-middle text-end table-nonfluid" id="tablaREF2a"
+            style="display:none;">
+            <thead class="table-light">
+              <tr>
+                <th style="text-align: left; background-color: #720a6162;" colspan="3">PERFIL de REFUERZO</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align: left; width: 6em;">Acero</td>
+                <td style="text-align: left; width: 6em;">Serie</td>
+                <td style="text-align: left; width: 15em;">Perfil</td>
+              </tr>
+
+              <tr>
+                <td>
+                  <select class="form-select" id="p2_acero" name="p2_acero" required>
+                    <option value="S235">S 235</option>
+                    <option value="S275" selected>S 275</option>
+                    <option value="S355">S 355</option>
+                  </select>
+                </td>
+                <td>
+                  <select class="form-select" id="p2_perfil" name="p2_perfil" required>
+                    <option value="MedioIPE" selected>½ IPE</option>
+                    <option value="MedioHEA">½HEA</option>
+                    <option value="MedioHEB">½HEB</option>
+                    <option value="MedioHEM">½HEM</option>
+                    <option value="MedioIPN">½IPN</option>
+                    <option value="T">Perfil T</option>
+                  </select>
+                </td>
+
+                <td>
+                  <select class="form-select" id="p2_dim" name="p2_dim" data-dynamic-list="dimensiones_p2" required>
+                    <option value="" selected disabled>— Dependiente —</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- PERFIL DE REFUERZO  Propiedades-->
+          <table class="table table-bordered align-right text-end table-nonfluid" id="tablaREF2b" style="display:none;">
+            <thead class="table-light">
+              <tr>
+                <th colspan="14"
+                  style="text-align: left; background-color: #720a6162; font-weight: normal; width: 50em"> Propiedades
+                  geométricas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>h</td>
+                <td>b</td>
+                <td>t<sub>w</sub></td>
+                <td>t<sub>f</sub></td>
+                <td>A</td>
+                <td>I<sub>y</sub></td>
+                <td>W<sub>el,y</sub></td>
+                <td>W<sub>pl,y</sub></td>
+                <td>i<sub>y</sub></td>
+                <td>I<sub>z</sub></td>
+                <td>W<sub>el,z</sub></td>
+                <td>W<sub>pl,z</sub></td>
+                <td>i<sub>z</sub></td>
+                <td>y<sub>cdg</sub></td>
+              </tr>
+              <tr style="font-size: 0.7em;">
+                <td>mm</td>
+                <td>mm</td>
+                <td>mm</td>
+                <td>mm</td>
+                <td>cm<sup>2</sup></td>
+                <td>cm<sup>4</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+                <td>cm<sup>4</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+                <td>cm</td>
+              </tr>
+              <tr>
+                <td id="h_p2"></td>
+                <td id="b_p2"></td>
+                <td id="tw_p2"></td>
+                <td id="tf_p2"></td>
+                <td id="A_p2"></td>
+                <td id="Iy_p2"></td>
+                <td id="Wey_p2"></td>
+                <td id="Wpy_p2"></td>
+                <td id="iy_p2"></td>
+                <td id="Iz_p2"></td>
+                <td id="Wez_p2"></td>
+                <td id="Wpz_p2"></td>
+                <td id="iz_p2"></td>
+                <td id="cdg_y_p2"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- PLATABANDA-->
+          <table class="table table-bordered align-middle text-end table-nonfluid" id="tablaREF3a"
+            style="display:none;">
+            <thead class="table-light">
+              <tr>
+                <th colspan="3" style="background-color: #720a6162; text-align: left; ">PLATABANDA</th>
+              </tr>
+              <tr>
+                <td style="text-align: left; width: 6em;">Acero</td>
+                <td style="text-align: right; width: 10.5em;">Ancho (mm)</td>
+                <td style="text-align: right; width: 10.5em;">Espesor (mm)</td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <select class="form-select" id="p3_acero" name="p3_acero" required>
+                    <option value="S235">S 235</option>
+                    <option value="S275" selected>S 275</option>
+                    <option value="S355">S 355</option>
+                  </select>
+                </td>
+                <td><input style="text-align: right" type="number" class="form-control" id="p3_b" name="p3_b" value="50"
+                    min="5" step="1">
+                </td>
+                <td><input style="text-align: right" type="number" class="form-control" id="p3_t" name="p3_t" value="10"
+                    min="5" step="1">
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- PLATABANDA Propiedades -->
+          <table class="table table-bordered align-middle text-end table-nonfluid" id="tablaREF3b"
+            style="display:none;">
+            <thead class="table-light">
+              <tr>
+                <th colspan="13"
+                  style="background-color: #720a6162; text-align: left; font-weight: normal; width: 50em"> Propiedades
+                  geométricas </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                <td>b</td>
+                <td>t</td>
+                <td>A</td>
+                <td>I<sub>y</sub></td>
+                <td>W<sub>el,y</sub></td>
+                <td>W<sub>pl,y</sub></td>
+                <td>i<sub>y</sub></td>
+                <td>I<sub>z</sub></td>
+                <td>W<sub>el,z</sub></td>
+                <td>W<sub>pl,z</sub></td>
+                <td>i<sub>z</sub></td>
+              </tr>
+              <tr style="font-size: 0.7em;">
+                <td>mm</td>
+                <td>mm</td>
+                <td>cm<sup>2</sup></td>
+                <td>cm<sup>4</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+                <td>cm<sup>4</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+              </tr>
+              <tr>
+                <td id="b_p3"></td>
+                <td id="h_p3"></td>
+                <td id="A_p3"></td>
+                <td id="Iy_p3"></td>
+                <td id="Wey_p3"></td>
+                <td id="Wpy_p3"></td>
+                <td id="iy_p3"></td>
+                <td id="Iz_p3"></td>
+                <td id="Wez_p3"></td>
+                <td id="Wpz_p3"></td>
+                <td id="iz_p3"></td>
+              </tr>
+            </tbody>
+          </table>
+          <!-- PERFIL REFORZADO: Propiedades -->
+          <br> <br>
+          <table class="table table-bordered align-left text-end table-nonfluid" id="table-geometry-PE2">
+            <thead class="table-light">
+              <tr>
+                <th style="background-color:  #a5040484; text-align: left;" colspan="10">PERFIL REFORZADO:
+                  Propiedades geométricas
+                </th>
+              </tr>
+              <tr>
+                <td>A</td>
+                <td>I<sub>y</sub></td>
+                <td>z<sub>s</sub></td>
+                <td>W<sub>el,s</sub></td>
+                <td>z<sub>c</sub></td>
+                <td>W<sub>el,c</sub></td>
+                <td>z<sub>i</sub></td>
+                <td>W<sub>el,i</sub></td>
+                <td>z<sub>pl</sub></td>
+                <td>M<sub>pl,y</sub></td>
+              </tr>
+              <tr style="font-size: 0.7em;">
+                <td>cm<sup>2</sup></td>
+                <td>cm<sup>4</sup></td>
+                <td>cm</td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+                <td>cm<sup>3</sup></td>
+                <td>cm</td>
+                <td>kN·m</sup></td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="A_pf"></td>
+                <td id="Iy_pf"></td>
+                <td id="z_S_pf"></td>
+                <td id="We_S_pf"></td>
+                <td id="z_C_pf"></td>
+                <td id="We_C_pf"></td>
+                <td id="z_I_pf"></td>
+                <td id="We_I_pf"></td>
+                <td id="z_p_pf"></td>
+                <td id="Mpy_pf"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFIL REFORZADO: Propiedades + SOLICITACIONES-->
+    <div style="width: 55%;" class="row g-0">
+      <div id="configForm2" class="table-form mt-2 config-form">
+        <div class="table-responsive">
+          <!-- SOLICITACIONES -->
+          <table class="table table-bordered text-end table-nonfluid" id="tablaESF" style="display:none;">
+            <thead style="text-align: center; background-color: #a5040484;" class="table-light">
+              <tr>
+                <th style="text-align: left;" colspan="5"> TENSIONES Y FLECHAS </th>
+                <th style="text-align: center;" colspan="4"> ELASTICO </th>
+                <th style="text-align: center;"> PLASTICO </th>
+              </tr>
+              <tr>
+                <th colspan="2"> </th>
+                <th style="text-align:center; width: 7em"> CARGAS</th>
+                <th style="text-align:center;" colspan="2"> SOLICITACION </th>
+                <th style="text-align:center;" colspan="3"> TENSION </th>
+                <th style="text-align:center;"> FLECHA </th>
+                <th> </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th colspan="2"> </th>
+                <th style="font-weight: normal;  text-align: right;"> q (kN/m)</th>
+                <th style="font-weight: normal;  text-align: right; width: 5em"> M (kN·m)</th>
+                <th style="font-weight: normal;  text-align: right; width: 5em"> V (kN)</th>
+                <th style="font-weight: normal;  text-align: right; width: 5em"> &sigma;<sub>s</sub> (kN/cm²)</th>
+                <th style="font-weight: normal;  text-align: right; width: 5em"> &sigma;<sub>m</sub> (kN/cm²)</th>
+                <th style="font-weight: normal;  text-align: right; width: 5em"> &sigma;<sub>i</sub> (kN/cm²)</th>
+                <th style="font-weight: normal;  text-align: right; width: 5em"> &delta; (cm)</th>
+                <th style="font-weight: normal;  text-align: right; width: 5em"> M<sub>plas</sub> (kN·m)</th>
+              </tr>
+              <tr>
+                <td style="text-align: left; font-weight: bold;" rowspan="3"> ANTES</td>
+                <td style="width: 7em">Permanente:</td>
+                <td>
+                  <input style="text-align: right; height: 25px;" type="number" class="form-control" id="q_p_i"
+                    name="q_p_i" value="7.000" step="0.001">
+                </td>
+                <td id="M_p_i"></td>
+                <td id="V_p_i"></td>
+                <td id="T_p_i_S"></td>
+                <td id="T_p_i_M"></td>
+                <td id="T_p_i_I"></td>
+                <td style="color:blue; " id="F_p_i"></td>
+                <td style="font-weight: bold;" id="M_pl_I" rowspan="3"></td>
+              </tr>
+
+              <tr>
+                <td>Sobrecarga:</td>
+                <td>
+                  <input type="number" style="text-align: right; height: 25px;" class="form-control" id="q_s_i"
+                    name="q_s_i" value="3.500" step="0.001">
+                </td>
+                <td id="M_s_i"></td>
+                <td id="V_s_i"></td>
+                <td id="T_s_i_S"></td>
+                <td id="T_s_i_M"></td>
+                <td id="T_s_i_I"></td>
+                <td style="color:blue; " id="F_s_i"></td>
+              </tr>
+              <tr>
+                <td style="font-style: italic;"> Total:</td>
+                <td style="font-style: italic;" id="q_t_i"></td>
+                <td style="font-style: italic;" id="M_t_i"></td>
+                <td style="font-style: italic;" id="V_t_i"></td>
+                <td style="font-style: italic;" id="T_t_i_S"></td>
+                <td style="font-style: italic;" id="T_t_i_M"></td>
+                <td style="font-style: italic;" id="T_t_i_I"></td>
+                <td style="font-style: italic; color:blue;" id="F_t_i"></td>
+              </tr>
+
+              <tr>
+                <td style="text-align: left; font-weight: bold;" rowspan="3"> DESPUES</td>
+                <td> Permanente:</td>
+                <td>
+                  <input type="number" style="text-align: right; height: 25px;" class="form-control" id="q_p_f"
+                    name="q_p_f" value="7.900" step="0.001">
+                </td>
+                <td id="M_p_f"></td>
+                <td id="V_p_f"></td>
+                <td id="T_p_f_S"></td>
+                <td id="T_p_f_M"></td>
+                <td id="T_p_f_I"></td>
+                <td style="color:blue; " id="F_p_f"></td>
+                <td style="font-weight: bold;" id="M_pl_F" rowspan="3"></td>
+              </tr>
+              <tr>
+                <td> Sobrecarga:</td>
+                <td>
+                  <input type="number" style="text-align: right; height: 25px;" class="form-control" id="q_s_f"
+                    name="q_s_f" value="8.800" step="0.001">
+                </td>
+                <td id="M_s_f"></td>
+                <td id="V_s_f"></td>
+                <td id="T_s_f_S"></td>
+                <td id="T_s_f_M"></td>
+                <td id="T_s_f_I"></td>
+                <td style="color:blue; " id="F_s_f"></td>
+              </tr>
+              <tr>
+                <td style="font-style: italic;"> Total:</td>
+                <td style="font-style: italic;" id="q_t_f"></td>
+                <td style="font-style: italic;" id="M_t_f"></td>
+                <td style="font-style: italic;" id="V_t_f"></td>
+                <td style="font-style: italic;" id="T_t_f_S"></td>
+                <td style="font-style: italic;" id="T_t_f_M"></td>
+                <td style="font-style: italic;" id="T_t_f_I"></td>
+                <td style="font-style: italic; color:blue;" id="F_t_f"></td>
+              </tr>
+
+              <tr>
+                <td style="text-align: left; font-weight: bold;" rowspan="2"> TOTAL</td>
+                <td> </td>
+                <td> </td>
+                <td> </td>
+                <td> </td>
+                <td style="font-weight: bold;" id="T_S"></td>
+                <td style="font-weight: bold;" id="T_M1"></td>
+                <td style="font-weight: bold;" id="T_I"></td>
+                <td style="font-weight: bold; color:blue;" id="Fl"></td>
+                <td> </td>
+
+              </tr>
+              <tr>
+                <td> </td>
+                <td> </td>
+                <td> </td>
+                <td> </td>
+                <td> </td>
+                <td style="font-weight: bold;" id="T_M2"></td>
+                <td> </td>
+                <td> </td>
+                <td> </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+
+
+
+
+
+
+
+  <div>
+    <div id="canvasWindow" class="floating-window">
+      <div class="resize-handle" aria-hidden="true"></div>
+      <div class="card border-0 rounded-4">
+        <div class="card-header bg-body-tertiary d-flex align-items-center justify-content-between window-titlebar">
+          <div class="fw-semibold">Dibujo del perfil</div>
+          <div class="d-flex gap-2">
+            <button id="minBtn" type="button" class="btn btn-outline-secondary btn-sm btn-icon" aria-label="Minimize">
+              &minus;
+            </button>
+            <button id="closeBtn" type="button" class="btn btn-outline-secondary btn-sm btn-icon" aria-label="Close">
+              &times;
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <canvas id="myCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- Down panels (cards) -->
+  <!-- <main class="col-12">
+        <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+          <div class="col col-12 col-xs-12 col-xl-6 col-md-12 col-sm-12 col-lg-12">
+            <div id="card_1" class="card h-100 shadow-sm">
+              <div class="card-header">
+                <h5 class="card-title"> <b> COMPROBACIONES GEOMETRICAS </b></h5>
+              </div>
+              <div class="card-body">
+                <p class="card-text" id="out_1">—</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col col-12 col-xs-12 col-xl-6 col-md-12 col-sm-12 col-lg-12">
+            <div id="card_2" class="card h-100 shadow-sm">
+              <div class="card-header">
+                <h5 class="card-title"><b> RESISTENCIAS DE CALCULO </b></h5>
+              </div>
+              <div class="card-body">
+                <p class="card-text" id="out_2">—</p>
+              </div>
+            </div>
+          </div> -->
+
+
+  <!-- Modal -->
+  <!-- <div class="modal fade" id="recomendacionesModal" tabindex="-1" aria-labelledby="recomendacionesLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered ">
+              <div class="modal-content shadow-sm">
+
+                <div class="modal-header bg-light">
+                  <h5 class="modal-title" id="recomendacionesLabel">RECOMENDACIONES</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                  <p class="card-text" id="out_3">—</p>
+                </div>
+
+              </div>
+            </div>
+          </div> -->
+
+  <!-- Modal -->
+  <!-- <div class="modal fade" id="variablesAuxiliaresModal" tabindex="-1" aria-labelledby="variablesAuxiliaresLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered ">
+              <div class="modal-content shadow-sm">
+
+                <div class="modal-header bg-light">
+                  <h5 class="modal-title" id="variablesAuxiliaresLabel">VARIABLES AUXILIARES</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                  <p class="card-text" id="out_4">—</p>
+                </div>
+
+              </div>
+            </div>
+          </div> -->
+
+
+
+
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+
+  <!-- Bootstrap JS (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous">
+    </script>
+
+  <script src="scripts/perfilesREHAB.js"> </script>
+  <script src="scripts/main.js"> </script>
+  <script defer src="scripts/dibujo.js"> </script>
+
+
+  <script>
+    function populateDimensiones(dim, opts) {
+      document.querySelectorAll('select[data-dynamic-list="' + dim + '"]').forEach(sel => {
+        // Limpia excepto el placeholder
+        sel.length = 1;
+        opts.forEach(opt => {
+          const o = document.createElement('option');
+          o.value = opt.perfil;
+          o.label = opt.perfil;
+          o.textContent = opt.perfil;                  // Cambio IA: o.textContent = opt;
+          sel.appendChild(o);
+        });
+        sel.value = opts[0].perfil;
+      });
+    }
+
+    function pretty_print(name_id, H, B, Tw, Tf, r1, r2, A, Iy, Wey, Wpy, iy, Iz, Wez, Wpz, iz, ycdg) {
+      if (document.getElementById("h_" + name_id)) document.getElementById("h_" + name_id).innerHTML = H
+      if (document.getElementById("b_" + name_id)) document.getElementById("b_" + name_id).innerHTML = B
+      if (document.getElementById("tw_" + name_id)) document.getElementById("tw_" + name_id).innerHTML = Tw
+      if (document.getElementById("tf_" + name_id)) document.getElementById("tf_" + name_id).innerHTML = Tf
+      if (document.getElementById("r1_" + name_id)) document.getElementById("r1_" + name_id).innerHTML = r1
+      if (document.getElementById("r2_" + name_id)) document.getElementById("r2_" + name_id).innerHTML = r2
+      if (document.getElementById("A_" + name_id)) document.getElementById("A_" + name_id).innerHTML = A
+      if (document.getElementById("Iy_" + name_id)) document.getElementById("Iy_" + name_id).innerHTML = Iy
+      if (document.getElementById("Wey_" + name_id)) document.getElementById("Wey_" + name_id).innerHTML = Wey
+      if (document.getElementById("Wpy_" + name_id)) document.getElementById("Wpy_" + name_id).innerHTML = Wpy
+      if (document.getElementById("iy_" + name_id)) document.getElementById("iy_" + name_id).innerHTML = iy
+      if (document.getElementById("Iz_" + name_id)) document.getElementById("Iz_" + name_id).innerHTML = Iz
+      if (document.getElementById("Wez_" + name_id)) document.getElementById("Wez_" + name_id).innerHTML = Wez
+      if (document.getElementById("Wpz_" + name_id)) document.getElementById("Wpz_" + name_id).innerHTML = Wpz
+      if (document.getElementById("iz_" + name_id)) document.getElementById("iz_" + name_id).innerHTML = iz
+      if (document.getElementById("cdg_y_" + name_id)) document.getElementById("cdg_y_" + name_id).innerHTML = ycdg
+    }
+
+    function pretty_print2(A, Iy, z_S, z_C, z_I, W_e_S, W_e_C, W_e_I, z_pl, Wpy, Mpy) {
+      if (document.getElementById("A_pf")) document.getElementById("A_pf").innerHTML = A.toFixed(3)
+      if (document.getElementById("Iy_pf")) document.getElementById("Iy_pf").innerHTML = Iy.toFixed(3)
+      if (document.getElementById("z_S_pf")) document.getElementById("z_S_pf").innerHTML = z_S.toFixed(3)
+      if (document.getElementById("We_S_pf")) document.getElementById("We_S_pf").innerHTML = W_e_S.toFixed(3)
+      if (document.getElementById("z_C_pf")) document.getElementById("z_C_pf").innerHTML = z_C.toFixed(3)
+      if (document.getElementById("We_C_pf")) document.getElementById("We_C_pf").innerHTML = W_e_C.toFixed(3)
+      if (document.getElementById("z_I_pf")) document.getElementById("z_I_pf").innerHTML = z_I.toFixed(3)
+      if (document.getElementById("We_I_pf")) document.getElementById("We_I_pf").innerHTML = W_e_I.toFixed(3)
+      if (document.getElementById("z_p_pf")) document.getElementById("z_p_pf").innerHTML = z_pl.toFixed(3)
+      if (document.getElementById("Wpy_pf")) document.getElementById("Wpy_pf").innerHTML = Wpy.toFixed(3)
+      if (document.getElementById("Mpy_pf")) document.getElementById("Mpy_pf").innerHTML = Mpy.toFixed(3)
+    }
+
+    function pretty_print3(Mpi, Msi, Mpf, Msf, Vpi, Vsi, Vpf, Vsf, Mti, Mtf, Vti, Vtf, qti, qtf) {
+      if (document.getElementById("M_p_i")) document.getElementById("M_p_i").innerHTML = Mpi.toFixed(3)
+      if (document.getElementById("M_s_i")) document.getElementById("M_s_i").innerHTML = Msi.toFixed(3)
+      if (document.getElementById("M_p_f")) document.getElementById("M_p_f").innerHTML = Mpf.toFixed(3)
+      if (document.getElementById("M_s_f")) document.getElementById("M_s_f").innerHTML = Msf.toFixed(3)
+
+      if (document.getElementById("V_p_i")) document.getElementById("V_p_i").innerHTML = Vpi.toFixed(3)
+      if (document.getElementById("V_s_i")) document.getElementById("V_s_i").innerHTML = Vsi.toFixed(3)
+      if (document.getElementById("V_p_f")) document.getElementById("V_p_f").innerHTML = Vpf.toFixed(3)
+      if (document.getElementById("V_s_f")) document.getElementById("V_s_f").innerHTML = Vsf.toFixed(3)
+
+      if (document.getElementById("M_t_i")) document.getElementById("M_t_i").innerHTML = Mti.toFixed(3)
+      if (document.getElementById("M_t_f")) document.getElementById("M_t_f").innerHTML = Mtf.toFixed(3)
+      if (document.getElementById("V_t_i")) document.getElementById("V_t_i").innerHTML = Vti.toFixed(3)
+      if (document.getElementById("V_t_f")) document.getElementById("V_t_f").innerHTML = Vtf.toFixed(3)
+
+      if (document.getElementById("q_t_i")) document.getElementById("q_t_i").innerHTML = qti.toFixed(3)
+      if (document.getElementById("q_t_f")) document.getElementById("q_t_f").innerHTML = qtf.toFixed(3)
+    }
+
+
+    function pretty_print4(Tpi_S, Tpi_M, Tpi_I, Tsi_S, Tsi_M, Tsi_I, Tpf_S, Tpf_M, Tpf_I, Tsf_S, Tsf_M, Tsf_I, Tti_S, Tti_M, Tti_I, Ttf_S, Ttf_M, Ttf_I, TS, TM_1, TM_2, TI) {
+      if (document.getElementById("T_p_i_S")) document.getElementById("T_p_i_S").innerHTML = Tpi_S.toFixed(3)
+      if (document.getElementById("T_p_i_M")) document.getElementById("T_p_i_M").innerHTML = Tpi_M.toFixed(3)
+      if (document.getElementById("T_p_i_I")) document.getElementById("T_p_i_I").innerHTML = Tpi_I.toFixed(3)
+
+      if (document.getElementById("T_s_i_S")) document.getElementById("T_s_i_S").innerHTML = Tsi_S.toFixed(3)
+      if (document.getElementById("T_s_i_M")) document.getElementById("T_s_i_M").innerHTML = Tsi_M.toFixed(3)
+      if (document.getElementById("T_s_i_I")) document.getElementById("T_s_i_I").innerHTML = Tsi_I.toFixed(3)
+
+      if (document.getElementById("T_p_f_S")) document.getElementById("T_p_f_S").innerHTML = Tpf_S.toFixed(3)
+      if (document.getElementById("T_p_f_M")) document.getElementById("T_p_f_M").innerHTML = Tpf_M.toFixed(3)
+      if (document.getElementById("T_p_f_I")) document.getElementById("T_p_f_I").innerHTML = Tpf_I.toFixed(3)
+
+      if (document.getElementById("T_s_f_S")) document.getElementById("T_s_f_S").innerHTML = Tsf_S.toFixed(3)
+      if (document.getElementById("T_s_f_M")) document.getElementById("T_s_f_M").innerHTML = Tsf_M.toFixed(3)
+      if (document.getElementById("T_s_f_I")) document.getElementById("T_s_f_I").innerHTML = Tsf_I.toFixed(3)
+
+      if (document.getElementById("T_t_i_S")) document.getElementById("T_t_i_S").innerHTML = Tti_S.toFixed(3)
+      if (document.getElementById("T_t_i_M")) document.getElementById("T_t_i_M").innerHTML = Tti_M.toFixed(3)
+      if (document.getElementById("T_t_i_I")) document.getElementById("T_t_i_I").innerHTML = Tti_I.toFixed(3)
+
+      if (document.getElementById("T_t_f_S")) document.getElementById("T_t_f_S").innerHTML = Ttf_S.toFixed(3)
+      if (document.getElementById("T_t_f_M")) document.getElementById("T_t_f_M").innerHTML = Ttf_M.toFixed(3)
+      if (document.getElementById("T_t_f_I")) document.getElementById("T_t_f_I").innerHTML = Ttf_I.toFixed(3)
+
+      if (document.getElementById("T_S")) document.getElementById("T_S").innerHTML = TS.toFixed(3)
+      if (document.getElementById("T_M1")) document.getElementById("T_M1").innerHTML = TM_1.toFixed(3)
+      if (document.getElementById("T_M2")) document.getElementById("T_M2").innerHTML = TM_2.toFixed(3)
+      if (document.getElementById("T_I")) document.getElementById("T_I").innerHTML = TI.toFixed(3)
+    }
+
+    function pretty_print5(Fpi, Fsi, Fpf, Fsf, Fti, Ftf, F, M_p_i, M_p_f) {
+      if (document.getElementById("F_p_i")) document.getElementById("F_p_i").innerHTML = Fpi.toFixed(3)
+      if (document.getElementById("F_s_i")) document.getElementById("F_s_i").innerHTML = Fsi.toFixed(3)
+      if (document.getElementById("F_p_f")) document.getElementById("F_p_f").innerHTML = Fpf.toFixed(3)
+      if (document.getElementById("F_s_f")) document.getElementById("F_s_f").innerHTML = Fsf.toFixed(3)
+      if (document.getElementById("F_t_i")) document.getElementById("F_t_i").innerHTML = Fti.toFixed(3)
+      if (document.getElementById("F_t_f")) document.getElementById("F_t_f").innerHTML = Ftf.toFixed(3)
+      //    if (document.getElementById("W_pl_I")) document.getElementById("W_pl_I").innerHTML = W_p_i.toFixed(2)
+      if (document.getElementById("M_pl_I")) document.getElementById("M_pl_I").innerHTML = M_p_i.toFixed(3)
+      if (document.getElementById("M_pl_F")) document.getElementById("M_pl_F").innerHTML = M_p_f.toFixed(3)
+      if (document.getElementById("Fl")) document.getElementById("Fl").innerHTML = F.toFixed(3)
+    }
+
+    //var Refuerzo = document.querySelector('input[name="Refuerzo"]:checked').value; /*lo quite por la IA      */
+
+    function setRefuerzo() {
+      var Refuerzo = document.querySelector('input[name="Refuerzo"]:checked').value;
+      console.log(Refuerzo)
+      switch (Refuerzo) {
+        case "1":
+          document.getElementById("tablaREF2a").style.display = "none";
+          document.getElementById("tablaREF2b").style.display = "none";
+          document.getElementById("tablaREF3a").style.display = "none";
+          document.getElementById("tablaREF3b").style.display = "none";
+          document.getElementById("tablaESF").style.display = "block";
+          break;
+
+        case "2":
+          document.getElementById("tablaREF2a").style.display = "block";
+          document.getElementById("tablaREF2b").style.display = "block";
+          document.getElementById("tablaREF3a").style.display = "none";
+          document.getElementById("tablaREF3b").style.display = "none";
+          document.getElementById("tablaESF").style.display = "block";
+          break;
+        case "3":
+          document.getElementById("tablaREF2a").style.display = "none";
+          document.getElementById("tablaREF2b").style.display = "none";
+          document.getElementById("tablaREF3a").style.display = "block";
+          document.getElementById("tablaREF3b").style.display = "block";
+          document.getElementById("tablaESF").style.display = "block";
+          break;
+      }
+    }
+
+
+    // Basic client-side validation and output demo
+    (function () {
+      populateDimensiones("dimensiones_p1", perfiles[document.getElementById("p1_perfil").value]);
+      document.getElementById("p1_perfil").addEventListener("change", function (e) {
+        const val = e.target.value;
+        populateDimensiones("dimensiones_p1", perfiles[e.target.value]);
+      })
+
+      populateDimensiones("dimensiones_p2", perfiles[document.getElementById("p2_perfil").value]);
+      document.getElementById("p2_perfil").addEventListener("change", function (e) {
+        const val = e.target.value;
+        populateDimensiones("dimensiones_p2", perfiles[e.target.value]);
+      })
+
+      setRefuerzo()
+
+      // populateDimensiones("dimensiones_p3", perfiles[document.getElementById("p3_perfil").value]);
+      // document.getElementById("p3_perfil").addEventListener("change", function (e) {
+      //   const val = e.target.value;
+      //   populateDimensiones("dimensiones_p3", perfiles[e.target.value]);
+      // })
+      const form = document.getElementById('configForm');
+      form.addEventListener('input', function (e) {
+        //e.preventDefault();
+        const refSel = document.querySelector('input[name="Refuerzo"]:checked').value;
+        const invalidos = Array.from(form.elements).filter(el =>
+          el.willValidate && !el.checkValidity() &&
+          !(el.name && el.name.startsWith('p3_') && refSel !== '3'));
+        if (invalidos.length > 0) {
+          e.stopPropagation();
+          form.classList.add('was-validated');
+          return;
+        }
+        form.classList.remove('was-validated');
+        const data = new FormData(form);
+        callBackGForm(data);
+        setRefuerzo()
+      });
+
+      callBackGForm(new FormData(form));
+
+    })();
+
+
+
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      startup: {
+        pageReady: () => {
+          // run the default pageReady (which includes typesetting),
+          // then reveal the page
+          return MathJax.startup.defaultPageReady().then(() => {
+            document.body.classList.add("equations-ready");
+          });
+        }   // acaba script sonsoles
+      }
+    };
+
+  </script>
+
+
+  <!-- After Bootstrap’s JS bundle, initialize popovers once on the page -->
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-bs-toggle="popover"]')
+        .forEach(el => new bootstrap.Popover(el));
+      cargarEstadoFormulario();
+      const form = document.getElementById('configForm');
+      const data = new FormData(form);
+      callBackGForm(data);
+    });
+  </script>
+
+
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+
+  <script>
+    // Función para guardar el estado del formulario
+    function guardarEstadoFormulario() {
+      const form = document.getElementById('configForm');
+      const formData = {};
+
+      // Guardar selects
+      formData.p1_acero = form.p1_acero.value;
+      formData.p1_perfil = form.p1_perfil.value;
+      formData.p1_dim = form.p1_dim.value;
+      formData.p2_acero = form.p2_acero.value;
+      formData.p2_perfil = form.p2_perfil.value;
+      formData.p2_dim = form.p2_dim.value;
+      formData.p3_acero = form.p3_acero.value;
+      formData.q_p_i = form.q_p_i.value;
+      formData.q_s_i = form.q_s_i.value;
+      formData.q_s_f = form.q_s_f.value;
+      formData.q_p_f = form.q_p_f.value;
+      formData.Luz = form.Luz.value;
+      formData.p3_t = form.p3_t.value;
+      formData.p3_b = form.p3_b.value;
+
+      // Guardar radios
+      formData.Refuerzo = form.Refuerzo.value;
+
+      // Guardar en localStorage
+      localStorage.setItem('configFormState', JSON.stringify(formData));
+    }
+
+
+    // Escuchar el evento beforeunload para guardar antes de salir
+    window.addEventListener('beforeunload', guardarEstadoFormulario);
+  </script>
+
+  <script>
+    // Función para cargar el estado del formulario
+    function cargarEstadoFormulario() {
+      const savedData = localStorage.getItem('configFormState');
+      if (!savedData) return;
+
+      const formData = JSON.parse(savedData);
+      const form = document.getElementById('configForm');
+      // Cargar selects
+      if (formData.p1_acero) form.p1_acero.value = formData.p1_acero;
+      if (formData.p1_perfil) {
+        form.p1_perfil.value = formData.p1_perfil;
+        populateDimensiones("dimensiones_p1", perfiles[formData.p1_perfil]);
+      }
+      if (formData.p1_dim) form.p1_dim.value = formData.p1_dim;
+
+      if (formData.p2_acero) form.p2_acero.value = formData.p2_acero;
+      if (formData.p2_perfil) {
+        form.p2_perfil.value = formData.p2_perfil;
+        populateDimensiones("dimensiones_p2", perfiles[formData.p2_perfil]);
+      }
+      if (formData.p2_dim) form.p2_dim.value = formData.p2_dim;
+      if (formData.p3_acero) form.p3_acero.value = formData.p3_acero;
+
+      // if (formData.p3_perfil) form.p3_perfil.value = formData.p3_perfil;
+      // populateDimensiones("dimensiones_p3", perfiles[formData.p3_perfil]);
+      // if (formData.p3_dim) form.p3_dim.value = formData.p3_dim;
+
+      if (formData.q_p_i) form.q_p_i.value = formData.q_p_i;
+      if (formData.q_s_i) form.q_s_i.value = formData.q_s_i;
+      if (formData.q_s_f) form.q_s_f.value = formData.q_s_f;
+      if (formData.q_p_f) form.q_p_f.value = formData.q_p_f;
+      if (formData.Luz) form.Luz.value = formData.Luz;
+      if (formData.p3_t) form.p3_t.value = formData.p3_t;
+      if (formData.p3_b) form.p3_b.value = formData.p3_b;
+
+      // Cargar radios
+      const radios2 = document.getElementsByName('Refuerzo');
+      radios2.forEach(radio => {
+        if (radio.value == formData.Refuerzo) radio.checked = true;
+        setRefuerzo()
+      });
+    }
+
+  </script>
+
+</body>
+
+</html>
