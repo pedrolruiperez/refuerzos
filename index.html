@@ -19,6 +19,33 @@
 
   <!-- Estilos propios -->
   <link rel="stylesheet" href="./css/styles.css">
+
+  <!-- Tensiones que superan fyd -->
+  <style>
+    .supera-fyd {
+      color: #d00000 !important;
+      font-weight: bold !important;
+    }
+
+    .supera-lim {
+      color: #d00000 !important;
+    }
+
+    /* Ventana del dibujo: borde en todo el perimetro, como el resto de cajas */
+    #canvasWindow .card {
+      border: 1px solid var(--bs-border-color) !important;
+      overflow: hidden;
+    }
+
+    /* Separacion entre la cabecera y la zona de dibujo, mas tenue */
+    #canvasWindow .window-titlebar {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    #canvasWindow canvas {
+      border: none;
+    }
+  </style>
 </head>
 
 <body>
@@ -41,8 +68,6 @@
         CONSIDERACIONES
       </button>-->
 
-      <button type="button" id="openDibujoBtn" class="btn btn-outline-secondary btn-sm me-3"> DIBUJO </button>
-
     </div>
   </nav>
 
@@ -60,13 +85,14 @@
           <table class="table table-bordered align-middle text-end table-nonfluid">
             <thead class="table-light">
               <tr>
-                <th style="background-color: #304dad8a; text-align: left;" colspan="4"> PERFIL EXISTENTE</th>
+                <th style="background-color: #304dad8a; text-align: left;" colspan="5"> PERFIL EXISTENTE</th>
               </tr>
               <tr style="text-align: left;">
-                <td style="width: 6em;">Perfil</td>
                 <td style="width: 6em;">Acero</td>
-                <td style="width: 15em;">Serie</td>
-                <td style="width: 6em;">Luz (m)</td>
+                <td style="width: 6em;">Serie</td>
+                <td style="width: 15em;">Perfil</td>
+                <td style="width: 6em; text-align: right;">Luz (m)</td>
+                <td style="width: 8em; text-align: right;">Flecha &lt; L / ?</td>
               </tr>
             </thead>
             <tbody>
@@ -86,27 +112,11 @@
                     <option value="HEA">HEA</option>
                     <option value="HEB">HEB</option>
                     <option value="HEM">HEM</option>
-                    <option value="SAH">SAH
-                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SOCIEDAD
-                      DE ALTOS
-                      HORNOS Y FÁBRICA DE HIERROS Y ACEROS
-                      DE BILBAO</option>
-                    <option value="FFD">FFD
-                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FÁBRICA
-                      DE LA
-                      FELGUERA, DURO Y CIA </option>
-                    <option value="SMFC">SMFC &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SOCIEDAD
-                      MATERIAL
-                      PARA
-                      FERROCARRILES Y CONSTRUCCIONES
-                    </option>
-                    <option value="SMDF">SMDF &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SOCIEDAD METALÚRGICA
-                      DURO FELGUERA
-                    </option>
-                    <option value="THC"> THC
-                      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TORRAS
-                      HERRERÍA Y
-                      CONSTRUCCIONES</option>
+                    <option value="SAH" data-largo="SAH – Sociedad de Altos Hornos y Fábrica de Hierros y Aceros de Bilbao">SAH</option>
+                    <option value="FFD" data-largo="FFD – Fábrica de La Felguera, Duro y Cía.">FFD</option>
+                    <option value="SMFC" data-largo="SMFC – Sociedad Material para Ferrocarriles y Construcciones">SMFC</option>
+                    <option value="SMDF" data-largo="SMDF – Sociedad Metalúrgica Duro Felguera">SMDF</option>
+                    <option value="THC" data-largo="THC – Torras Herrería y Construcciones">THC</option>
                   </select>
                 </td>
                 <td>
@@ -117,6 +127,10 @@
                 <td>
                   <input type="number" style="text-align: right; height: 25px;" class="form-control" id="Luz" name="Luz"
                     value="5.00" min="0.50" step="0.01" required>
+                </td>
+                <td>
+                  <input type="number" style="text-align: right; height: 25px;" class="form-control" id="lim_flecha"
+                    name="lim_flecha" value="500" min="200" max="999" step="1" required>
                 </td>
               </tr>
             </tbody>
@@ -188,7 +202,7 @@
 
           <br>
           <!-- REFUERZO-->
-          <table class="table table-bordered align-middle text-end table-nonfluid ">
+          <table class="table table-bordered align-middle text-end table-nonfluid " style="width: 415px !important;">
             <thead class="table-light">
               <tr style="background-color:  #720a6162;">
                 <th style="text-align: left;">REFUERZO</th>
@@ -222,7 +236,7 @@
 
           <!-- PERFIL DE REFUERZO-->
           <table class="table table-bordered align-middle text-end table-nonfluid" id="tablaREF2a"
-            style="display:none;">
+            style="display:none; width: 415px !important;">
             <thead class="table-light">
               <tr>
                 <th style="text-align: left; background-color: #720a6162;" colspan="3">PERFIL de REFUERZO</th>
@@ -326,7 +340,7 @@
 
           <!-- PLATABANDA-->
           <table class="table table-bordered align-middle text-end table-nonfluid" id="tablaREF3a"
-            style="display:none;">
+            style="display:none; width: 415px !important;">
             <thead class="table-light">
               <tr>
                 <th colspan="3" style="background-color: #720a6162; text-align: left; ">PLATABANDA</th>
@@ -490,7 +504,7 @@
                 <th style="font-weight: normal;  text-align: right; width: 5em"> M (kN·m)</th>
                 <th style="font-weight: normal;  text-align: right; width: 5em"> V (kN)</th>
                 <th style="font-weight: normal;  text-align: right; width: 5em"> &sigma;<sub>s</sub> (kN/cm²)</th>
-                <th style="font-weight: normal;  text-align: right; width: 5em"> &sigma;<sub>m</sub> (kN/cm²)</th>
+                <th style="font-weight: normal;  text-align: right; width: 7em"> &sigma;<sub>m</sub> (kN/cm²)</th>
                 <th style="font-weight: normal;  text-align: right; width: 5em"> &sigma;<sub>i</sub> (kN/cm²)</th>
                 <th style="font-weight: normal;  text-align: right; width: 5em"> &delta; (cm)</th>
                 <th style="font-weight: normal;  text-align: right; width: 5em"> M<sub>plas</sub> (kN·m)</th>
@@ -575,28 +589,18 @@
               </tr>
 
               <tr>
-                <td style="text-align: left; font-weight: bold;" rowspan="2"> TOTAL</td>
+                <td style="text-align: left; font-weight: bold;"> TOTAL</td>
                 <td> </td>
                 <td> </td>
                 <td> </td>
                 <td> </td>
                 <td style="font-weight: bold;" id="T_S"></td>
-                <td style="font-weight: bold;" id="T_M1"></td>
+                <!-- perfil existente / refuerzo; la barra va siempre del color del texto -->
+                <td style="font-weight: bold; white-space: nowrap; font-size: 0.9em;" id="T_M"><span id="T_M1"></span><span id="T_M_sep">&thinsp;/&thinsp;</span><span id="T_M2"></span></td>
                 <td style="font-weight: bold;" id="T_I"></td>
                 <td style="font-weight: bold; color:blue;" id="Fl"></td>
                 <td> </td>
 
-              </tr>
-              <tr>
-                <td> </td>
-                <td> </td>
-                <td> </td>
-                <td> </td>
-                <td> </td>
-                <td style="font-weight: bold;" id="T_M2"></td>
-                <td> </td>
-                <td> </td>
-                <td> </td>
               </tr>
             </tbody>
           </table>
@@ -620,11 +624,8 @@
         <div class="card-header bg-body-tertiary d-flex align-items-center justify-content-between window-titlebar">
           <div class="fw-semibold">Dibujo del perfil</div>
           <div class="d-flex gap-2">
-            <button id="minBtn" type="button" class="btn btn-outline-secondary btn-sm btn-icon" aria-label="Minimize">
+            <button id="minBtn" type="button" class="btn btn-outline-secondary btn-sm btn-icon" aria-label="Minimizar" title="Minimizar">
               &minus;
-            </button>
-            <button id="closeBtn" type="button" class="btn btn-outline-secondary btn-sm btn-icon" aria-label="Close">
-              &times;
             </button>
           </div>
         </div>
@@ -848,8 +849,8 @@
           break;
 
         case "2":
-          document.getElementById("tablaREF2a").style.display = "block";
-          document.getElementById("tablaREF2b").style.display = "block";
+          document.getElementById("tablaREF2a").style.display = "table";
+          document.getElementById("tablaREF2b").style.display = "table";
           document.getElementById("tablaREF3a").style.display = "none";
           document.getElementById("tablaREF3b").style.display = "none";
           document.getElementById("tablaESF").style.display = "block";
@@ -857,8 +858,8 @@
         case "3":
           document.getElementById("tablaREF2a").style.display = "none";
           document.getElementById("tablaREF2b").style.display = "none";
-          document.getElementById("tablaREF3a").style.display = "block";
-          document.getElementById("tablaREF3b").style.display = "block";
+          document.getElementById("tablaREF3a").style.display = "table";
+          document.getElementById("tablaREF3b").style.display = "table";
           document.getElementById("tablaESF").style.display = "block";
           break;
       }
@@ -881,18 +882,37 @@
 
       setRefuerzo()
 
+      // Serie del perfil existente: al abrir la lista se ve el nombre completo de las series
+      // antiguas (data-largo) y en la casilla cerrada solo la sigla
+      const selSerie = document.getElementById("p1_perfil");
+      function textosSerie(largos) {
+        selSerie.querySelectorAll("option[data-largo]").forEach(o => {
+          o.textContent = largos ? o.dataset.largo : o.value;
+        });
+      }
+      selSerie.addEventListener("mousedown", () => textosSerie(true));
+      selSerie.addEventListener("change", () => textosSerie(false));
+      selSerie.addEventListener("blur", () => textosSerie(false));
+
       // populateDimensiones("dimensiones_p3", perfiles[document.getElementById("p3_perfil").value]);
       // document.getElementById("p3_perfil").addEventListener("change", function (e) {
       //   const val = e.target.value;
       //   populateDimensiones("dimensiones_p3", perfiles[e.target.value]);
       // })
       const form = document.getElementById('configForm');
-      form.addEventListener('input', function (e) {
-        //e.preventDefault();
+      // Se valida al teclear ('input') y al salir del campo o pulsar Intro ('change')
+      function procesaFormulario(e) {
         const refSel = document.querySelector('input[name="Refuerzo"]:checked').value;
         const invalidos = Array.from(form.elements).filter(el =>
           el.willValidate && !el.checkValidity() &&
           !(el.name && el.name.startsWith('p3_') && refSel !== '3'));
+
+        // Mientras se teclea un numero, si el unico dato no valido es el que se esta escribiendo
+        // (p. ej. "5" camino de "500"), no se avisa todavia: se espera a salir del campo
+        if (e && e.type === 'input' && invalidos.length === 1 && invalidos[0] === e.target &&
+            e.target.type === 'number') {
+          return;
+        }
 
         if (invalidos.length > 0) {
           e.stopPropagation();
@@ -907,20 +927,12 @@
         document.getElementById('tablaESF').style.opacity = 1;
         document.getElementById('table-geometry-PE2').style.opacity = 1;
 
-
-
-
-
-
-
-
-
-
-
         const data = new FormData(form);
         callBackGForm(data);
         setRefuerzo()
-      });
+      }
+      form.addEventListener('input', procesaFormulario);
+      form.addEventListener('change', procesaFormulario);
 
       callBackGForm(new FormData(form));
 
@@ -980,6 +992,7 @@
       formData.q_s_f = form.q_s_f.value;
       formData.q_p_f = form.q_p_f.value;
       formData.Luz = form.Luz.value;
+      formData.lim_flecha = form.lim_flecha.value;
       formData.p3_t = form.p3_t.value;
       formData.p3_b = form.p3_b.value;
 
@@ -1028,6 +1041,7 @@
       if (formData.q_s_f) form.q_s_f.value = formData.q_s_f;
       if (formData.q_p_f) form.q_p_f.value = formData.q_p_f;
       if (formData.Luz) form.Luz.value = formData.Luz;
+      if (formData.lim_flecha) form.lim_flecha.value = formData.lim_flecha;
       if (formData.p3_t) form.p3_t.value = formData.p3_t;
       if (formData.p3_b) form.p3_b.value = formData.p3_b;
 

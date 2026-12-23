@@ -230,6 +230,18 @@ function Rect_eq(Refuerzo, h_p1, b_p1, tw_p1, tf_p1, h_p2, b_p2, tw_p2, tf_p2, h
 
 }
 
+// Pone en rojo la celda "id" si |valor| supera su limite (y la vuelve a la normalidad si no)
+// negrita = true  -> rojo y negrita (fila TOTAL)
+// negrita = false -> rojo sin negrita (filas de "Antes" y "Despues")
+// Se usa para las tensiones (limite fyd) y para las flechas (limite L/n)
+function marcaSiSupera(id, valor, limite, negrita = true) {
+   const celda = document.getElementById(id);
+   if (!celda) return;
+   const supera = Math.abs(valor) > limite;
+   celda.classList.toggle("supera-fyd", supera && negrita);
+   celda.classList.toggle("supera-lim", supera && !negrita);
+}
+
 function callBackGForm(data) {
    // Constantes independientes del input
    const fy_235 = 23.5;
@@ -502,6 +514,37 @@ function callBackGForm(data) {
    pretty_print2(A_real, Iy_real, z_el_S, z_el_M, z_el_I, W_el_S, W_el_M, W_el_I, z_pl, W_pl, M_pl);
    pretty_print3(M_perm_ini, M_sobr_ini, M_perm_fin, M_sobr_fin, V_perm_ini, V_sobr_ini, V_perm_fin, V_sobr_fin, M_total_ini, M_total_fin, V_total_ini, V_total_fin, q_total_ini, q_total_fin);
    pretty_print4(T_perm_ini_S, T_perm_ini_M, T_perm_ini_I, T_sobr_ini_S, T_sobr_ini_M, T_sobr_ini_I, T_perm_fin_S, T_perm_fin_M, T_perm_fin_I, T_sobr_fin_S, T_sobr_fin_M, T_sobr_fin_I, T_total_ini_S, T_total_ini_M, T_total_ini_I, T_total_fin_S, T_total_fin_M, T_total_fin_I, T_Sup, T_Med_1, T_Med_2, T_Inf);
+
+   // ***** Tensiones que superan fyd: en rojo y negrita *****
+   // fy_ref: limite de la fibra inferior y de la parte alta del refuerzo (sin refuerzo, el del perfil existente)
+   const fy_ref = (Refuerzo === "2") ? fy_p2 : (Refuerzo === "3") ? fy_p3 : fy_p1;
+   const fy_union = Math.min(fy_p1, fy_ref);     // en la union se toca a los dos perfiles
+   const comprobaciones = [
+      // ANTES (perfil existente solo)
+      ["T_p_i_S", T_perm_ini_S, fy_p1], ["T_p_i_M", T_perm_ini_M, fy_p1], ["T_p_i_I", T_perm_ini_I, fy_p1],
+      ["T_s_i_S", T_sobr_ini_S, fy_p1], ["T_s_i_M", T_sobr_ini_M, fy_p1], ["T_s_i_I", T_sobr_ini_I, fy_p1],
+      ["T_t_i_S", T_total_ini_S, fy_p1], ["T_t_i_M", T_total_ini_M, fy_p1], ["T_t_i_I", T_total_ini_I, fy_p1],
+      // DESPUES (seccion reforzada)
+      ["T_p_f_S", T_perm_fin_S, fy_p1], ["T_p_f_M", T_perm_fin_M, fy_union], ["T_p_f_I", T_perm_fin_I, fy_ref],
+      ["T_s_f_S", T_sobr_fin_S, fy_p1], ["T_s_f_M", T_sobr_fin_M, fy_union], ["T_s_f_I", T_sobr_fin_I, fy_ref],
+      ["T_t_f_S", T_total_fin_S, fy_p1], ["T_t_f_M", T_total_fin_M, fy_union], ["T_t_f_I", T_total_fin_I, fy_ref],
+      // TOTAL
+      ["T_S", T_Sup, fy_p1], ["T_M1", T_Med_1, fy_p1], ["T_M2", T_Med_2, fy_ref], ["T_I", T_Inf, fy_ref]
+   ];
+   // las de "Antes" y "Despues" (ids T_x_i_x y T_x_f_x) en rojo sin negrita; las de TOTAL en rojo y negrita
+   comprobaciones.forEach(([id, valor, fyd]) => marcaSiSupera(id, valor, fyd, !/_[if]_/.test(id)));
+
+   // ***** sigma_m de TOTAL: "perfil / refuerzo"; sin refuerzo, un solo valor *****
+   const hayRefuerzo = (Refuerzo !== "1");
+   document.getElementById("T_M_sep").style.display = hayRefuerzo ? "" : "none";
+   document.getElementById("T_M2").style.display = hayRefuerzo ? "" : "none";
+
+   // ***** Flechas que superan L/n: en rojo y negrita *****
+   const n_flecha = parseFloat(document.getElementById('lim_flecha').value);
+   const F_lim = Luz * 100 / n_flecha;            // flecha admisible en cm (Luz en m)
+   marcaSiSupera("F_t_i", F_total_ini, F_lim, false);   // Total "Antes"   (sin negrita)
+   marcaSiSupera("F_t_f", F_total_fin, F_lim, false);   // Total "Despues" (sin negrita)
+   marcaSiSupera("Fl", Flecha, F_lim);           // TOTAL
    pretty_print5(F_perm_ini, F_sobr_ini, F_perm_fin, F_sobr_fin, F_total_ini, F_total_fin, Flecha, Wpy_p1 * fy_p1 / 100, M_pl);
 
 

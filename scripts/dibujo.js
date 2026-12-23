@@ -1,6 +1,24 @@
+// ===================================================================
+// Constantes del dibujo
+// ===================================================================
+const N_COL = 8;                 // el ancho del canvas se divide en 8 partes
+const TG_IPN = 0.1405408;        // pendiente de las alas de los IPN (14 %)
+const COLOR_EXIST = "#021d6d";   // perfil existente
+const COLOR_REFUER = "#720a61";  // refuerzo
+const COLOR_PLAST = "#bc0b0b";   // diagrama plastico
+const COLOR_SUPERA = "#d00000";  // tension que supera fyd
+const TXT_TENS = 15;             // tamano (px) de los rotulos de tensiones
+const TXT_COTA = 12;             // tamano (px) de los rotulos de cotas (ycdg, ypl)
+const GROSOR_TENS = 1.2;         // grosor de las lineas de los diagramas de tensiones
+const RAYADO_SEP = 4;            // separacion (px) del rayado de los diagramas elasticos
+const GROSOR_PLAST = 1.75;       // grosor de las lineas del diagrama plastico
+const PUNTOS_PLAST = [2, 2];     // linea de puntos del diagrama plastico: [trazo, hueco] en px
 
 
-function Dibuja_CDG(ctx, coef, Desp_x, Desp_y, cdg_y_T, col, radio, tl1, tl2) {
+// ===================================================================
+// Funciones de dibujo de secciones y lineas
+// ===================================================================
+function Dibuja_CDG(ctx, coef, Desp_x, Desp_y, cdg_y_T, col, tl1, tl2) {
   Dibuja_Linea(ctx, coef, Desp_x - 50 / coef, Desp_y + 10 * cdg_y_T, Desp_x + 50 / coef, Desp_y + 10 * cdg_y_T, col, 1, 6, 4);
 
   ctx.fillStyle = col;
@@ -27,29 +45,6 @@ function Dibuja_Linea(ctx, coef, Orig_x, Orig_y, Fin_x, Fin_y, Color, Grosor, Ti
   ctx.stroke();
   ctx.closePath();
 }
-
-
-function Dibuja_Tens_Plas_Perfil_Exist(ctx, coef_K, coef_Kt, Or_x, Or_y, F_resis, Canto, Color, Grosor, TipoL1, TipoL2) {
-  // Dibuja tensiones plasticas perfil existente
-
-  ctx.strokeStyle = Color;
-  ctx.lineWidth = Grosor / coef_K;
-  ctx.setLineDash([TipoL1 / coef_K, TipoL2 / coef_K]);
-
-  ctx.beginPath();
-  ctx.moveTo(0, Or_y);
-  ctx.lineTo(-coef_Kt * F_resis, Or_y);
-  ctx.lineTo(-coef_Kt * F_resis, Or_y + Canto / 2);
-  ctx.lineTo(coef_Kt * F_resis, Or_y + Canto / 2);
-  ctx.lineTo(coef_Kt * F_resis, Or_y + Canto);
-  ctx.lineTo(0, Or_y + Canto);
-
-  ctx.fillStyle = Color;
-  ctx.fill();
-  ctx.stroke();
-  ctx.resetTransform()
-}
-
 
 
 function Dibuja_Platabanda(ctx, coef, Desp_x, Desp_y, h, b, col, esp, tl1, tl2) {
@@ -237,109 +232,31 @@ function Dibuja_medio_Perfil_IPN(ctx, coef, Desp_x, Desp_y, h, b, tw, tf, r1, r2
   ctx.stroke();
 }
 
-function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1, fy_2, fy_3, Tens_T, h_p) {
-  // Llamada sin argumentos (p. ej. al redimensionar): repinta con los ultimos datos
-  if (arguments.length === 0) {
-    if (!window._ultimosArgs) return;
-    return redraw(...window._ultimosArgs);
-  }
-  window._ultimosArgs = Array.from(arguments);
-  const canvas = document.getElementById("myCanvas"); //const canvas = document.querySelector("canvas");
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  let h_max, b_max, Cx, Cy, b_T, fy;
+// ===================================================================
+// Funciones auxiliares de redraw
+// ===================================================================
 
-  const h_p1 = perf_p1.H;
-  const b_p1 = perf_p1.B;
-  const tw_p1 = perf_p1.Tw;
-  const tf_p1 = perf_p1.Tf;
-  const r1_p1 = perf_p1.r1;
-  const r2_p1 = perf_p1.r2;
-
-  const h_p2 = perf_p2.H;
-  const b_p2 = perf_p2.B;
-  const tw_p2 = perf_p2.Tw;
-  const tf_p2 = perf_p2.Tf;
-  const r1_p2 = perf_p2.r1;
-  const r2_p2 = perf_p2.r2;
-  const cdg_y_p2 = perf_p2.ycdg;
-
-  const perfil_p3 = perf_p3.perfil;
-  const h_p3 = perf_p3.H;
-  const b_p3 = perf_p3.B;
-
-  const [T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Tm1, Tm2, Ti] = Tens_T;
-
-  switch (Refuerzo) {
-    case "1":
-      h_max = h_p1;
-      b_max = b_p1;
-      Cx = 0;
-      Cy = -h_p1 / 2;
-      break;
-    case "2":
-      h_max = h_p1 + h_p2;
-      b_max = Math.max(b_p1, b_p2);
-      Cx = 0;
-      Cy = (h_p2 - h_p1) / 2
-      break;
-    case "3":
-      h_max = h_p1 + h_p3;
-      b_max = Math.max(b_p1, b_p3);
-      Cx = 0;
-      Cy = (h_p3 - h_p1) / 2
-      break;
-  }
-
-
-  nC = 8;
-  const Kh = 2 * canvas.width * 0.90 / nC / b_max;
-  const Kv = canvas.height * 0.90 / h_max;
-  const K = Math.min(Kv, Kh);
-
-  fy = Math.max(fy_1, fy_2 * (Refuerzo == 2), fy_3 * (Refuerzo == 3))
-
-  Kt = Math.abs(Math.min(T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Ti, Tm1, Tm2, fy));
-  Kt = Math.max(T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Ti, Tm1, Tm2, fy, Kt);
-  Kt = 0.80 * (canvas.width * 1.50 / nC / K - b_max / 2) / Kt;
-
-
-  // ***** Dibuja perfil existente ***** 
-  ctx.save();
-  ctx.resetTransform()
-  ctx.translate(canvas.width / nC, canvas.height / 2);
-  ctx.scale(K, -K);
-
+// Perfil existente: IPE / HEA / HEB / HEM con alas paralelas, el resto como IPN
+// (las "Viga Grey" tienen alas paralelas: pendiente 0)
+function Dibuja_Perfil_Existente(ctx, K, Cx, Cy, perf_1, p) {
   if ((perf_1 == "IPE") || (perf_1 == "HEB") || (perf_1 == "HEA") || (perf_1 == "HEM")) {
-    Dibuja_Perfil_H(ctx, K, Cx, Cy, h_p1, b_p1, tw_p1, tf_p1, r1_p1, "#021d6d", 2, 0, 0);
+    Dibuja_Perfil_H(ctx, K, Cx, Cy, p.H, p.B, p.Tw, p.Tf, p.r1, COLOR_EXIST, 2, 0, 0);
   } else {
-    if (perf_p1.perfil.substr(0, 9) == "Viga Grey") {
-      Dibuja_Perfil_IPN(ctx, K, Cx, Cy, h_p1, b_p1, tw_p1, tf_p1, r1_p1, r2_p1, 0, "#021d6d", 2, 0, 0);
-    } else {
-      Dibuja_Perfil_IPN(ctx, K, Cx, Cy, h_p1, b_p1, tw_p1, tf_p1, r1_p1, r2_p1, 0.1405408, "#021d6d", 2, 0, 0);
-    }
+    const tg = (p.perfil.substr(0, 9) == "Viga Grey") ? 0 : TG_IPN;
+    Dibuja_Perfil_IPN(ctx, K, Cx, Cy, p.H, p.B, p.Tw, p.Tf, p.r1, p.r2, tg, COLOR_EXIST, 2, 0, 0);
   }
-  ctx.restore();
+}
 
+// Estilo de las lineas del diagrama plastico: de puntos, finas y sin relleno
+function Estilo_Plastico(ctx, K) {
+  ctx.strokeStyle = COLOR_PLAST;
+  ctx.lineWidth = GROSOR_PLAST / K;
+  ctx.setLineDash(PUNTOS_PLAST.map(v => v / K));
+}
 
-  // ***** Dibuja tensiones perfil existente *****
-  ctx.save();
-  ctx.resetTransform()
-  ctx.translate(canvas.width * 2.5 / nC, canvas.height / 2);
-  ctx.scale(K, -K);
-
-  Dibuja_Linea(ctx, K, -0.86 * 1.5 * canvas.width / nC, Cy + h_p1 / 2, 0, Cy + h_p1 / 2, "#000000", 0.50, 3, 3);
-
-  Dibuja_Linea(ctx, K, 0, Cy, 0, Cy + h_p1, "#000000", 2, 0, 0);
-  Dibuja_Linea(ctx, K, 0, Cy, - Kt * T_t_i_I, Cy, "#000000", 2, 0, 0);
-  Dibuja_Linea(ctx, K, -Kt * T_t_i_I, Cy, -Kt * T_t_i_S, Cy + h_p1, "#000000", 2, 0, 0);
-  Dibuja_Linea(ctx, K, -Kt * T_t_i_S, Cy + h_p1, 0, Cy + h_p1, "#000000", 2, 0, 0);
-
-
-  // ***** Dibuja tensiones plasticas perfil existente *****
-  ctx.fillStyle = "#bc0b0b32";
-  ctx.strokeStyle = "#bc0b0b";
-  ctx.lineWidth = 1 / K;
+// Diagrama plastico del perfil existente solo (fibra neutra a media altura)
+function Dibuja_Plastico_Existente(ctx, K, Kt, Cy, h_p1, fy_1) {
+  Estilo_Plastico(ctx, K);
   ctx.beginPath();
   ctx.moveTo(0, Cy);
   ctx.lineTo(-Kt * fy_1, Cy);
@@ -347,189 +264,296 @@ function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1
   ctx.lineTo(Kt * fy_1, Cy + h_p1 / 2);
   ctx.lineTo(Kt * fy_1, Cy + h_p1);
   ctx.lineTo(0, Cy + h_p1);
-  ctx.fill();
   ctx.stroke();
-  ctx.closePath();
-  ctx.restore();
+}
 
+// Rotulo "σ = valor". Si |valor| > fyd se escribe en rojo (y en negrita si negrita = true)
+function Rotulo_Tension(ctx, K, valor, fyd, x, y, align, color, negrita = true) {
+  const supera = Math.abs(valor) > fyd;
+  ctx.font = ((supera && negrita) ? "bold " : "") + (TXT_TENS / K) + "px Arial";
+  ctx.fillStyle = supera ? COLOR_SUPERA : color;
+  ctx.textAlign = align;
+  ctx.fillText("\u03C3" + " = " + valor.toFixed(3), x, y);
+}
 
-  // ***** Rótulos tensiones perfil existente *****
-  ctx.save();
-  ctx.resetTransform()
-  ctx.translate(canvas.width * 2.50 / nC, canvas.height / 2);
-  ctx.scale(K, K);
-  ctx.font = (12 / K) + "px Arial";
-  ctx.fillStyle = "#000802";
+// Rotulo de cota con subindice, centrado en (x, y): p. ej. base "y", sub "cdg" -> y_cdg = 16.32
+function Rotulo_Cota(ctx, K, base, sub, valor, x, y) {
+  const fN = TXT_COTA / K;              // letra normal
+  const fS = 0.75 * TXT_COTA / K;       // subindice, algo mas pequeno
+  const resto = " = " + valor.toFixed(2);
+  ctx.fillStyle = "#000000";
   ctx.textAlign = "left";
-  ctx.fillText("\u03C3" + " = " + T_t_i_S.toFixed(3), - Kt * T_t_i_S, -Cy - h_p1 - 3 / K);
-  ctx.textAlign = "right";
-  ctx.fillText("\u03C3" + " = " + T_t_i_I.toFixed(3), -Kt * T_t_i_I, -Cy + 16 / K);
+  ctx.font = fN + "px Arial";
+  const w1 = ctx.measureText(base).width;
+  const w3 = ctx.measureText(resto).width;
+  ctx.font = fS + "px Arial";
+  const w2 = ctx.measureText(sub).width;
+  let x0 = x - (w1 + w2 + w3) / 2;
+  ctx.font = fN + "px Arial";
+  ctx.fillText(base, x0, y);
+  x0 += w1;
+  ctx.font = fS + "px Arial";
+  ctx.fillText(sub, x0, y + 0.3 * fN);  // subindice, algo mas bajo
+  x0 += w2;
+  ctx.font = fN + "px Arial";
+  ctx.fillText(resto, x0, y);
+}
+
+// Rayado horizontal dentro del contorno de un diagrama de tensiones
+// puntos: [[x, y], ...] vertices del contorno, en las unidades del dibujo
+function Raya_Diagrama(ctx, K, puntos, color) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(puntos[0][0], puntos[0][1]);
+  for (let i = 1; i < puntos.length; i++) ctx.lineTo(puntos[i][0], puntos[i][1]);
+  ctx.closePath();
+  ctx.clip();                            // solo se dibuja dentro del contorno
+
+  const xs = puntos.map(p => p[0]);
+  const ys = puntos.map(p => p[1]);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  const ymin = Math.min(...ys), ymax = Math.max(...ys);
+  const paso = RAYADO_SEP / K;
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 0.5 / K;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  for (let y = ymax - paso / 2; y > ymin; y -= paso) {
+    ctx.moveTo(xmin, y);
+    ctx.lineTo(xmax, y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+
+// ===================================================================
+// MITAD IZQUIERDA: perfil existente y tensiones de la fase "Antes"
+// ===================================================================
+function Dibuja_Izquierda(ctx, d) {
+  const { W, H, K, Kt, Cx, Cy, perf_1, p1, fy_1, T_t_i_S, T_t_i_I } = d;
+  const h_p1 = p1.H;
+
+  // ***** Seccion del perfil existente *****            (columna 1)
+  ctx.save();
+  ctx.resetTransform();
+  ctx.translate(W / N_COL, H / 2);
+  ctx.scale(K, -K);
+  Dibuja_Perfil_Existente(ctx, K, Cx, Cy, perf_1, p1);
   ctx.restore();
 
-  // ***** PERFIL + REFUERZO *****
-  if ((Refuerzo == 2) || (Refuerzo == 3)) {
-    // ***** Dibuja perfil + refuerzo *****
-    ctx.save();
-    ctx.resetTransform()
-    ctx.translate(canvas.width * 4.75 / nC, canvas.height / 2);
-    ctx.scale(K, -K);
+  // ***** Tensiones elasticas "Antes" *****              (columna 2)
+  ctx.save();
+  ctx.resetTransform();
+  ctx.translate(W * 2.5 / N_COL, H / 2);
+  ctx.scale(K, -K);
 
-    if ((perf_1 == "IPE") || (perf_1 == "HEB") || (perf_1 == "HEA") || (perf_1 == "HEM")) {
-      Dibuja_Perfil_H(ctx, K, Cx, Cy, h_p1, b_p1, tw_p1, tf_p1, r1_p1, "#021d6d", 2, 0, 0);
-    } else {
-      if (perf_p1.perfil.substr(0, 9) == "Viga Grey") {
-        Dibuja_Perfil_IPN(ctx, K, Cx, Cy, h_p1, b_p1, tw_p1, tf_p1, r1_p1, r2_p1, 0, "#021d6d", 2, 0, 0);
-      } else {
-        Dibuja_Perfil_IPN(ctx, K, Cx, Cy, h_p1, b_p1, tw_p1, tf_p1, r1_p1, r2_p1, 0.1405408, "#021d6d", 2, 0, 0);
-      }
+  Dibuja_Linea(ctx, K, -0.86 * 1.5 * W / N_COL, Cy + h_p1 / 2, 0, Cy + h_p1 / 2, "#000000", 0.50, 3, 3);
+
+  Raya_Diagrama(ctx, K, [[0, Cy], [-Kt * T_t_i_I, Cy], [-Kt * T_t_i_S, Cy + h_p1], [0, Cy + h_p1]], "#000000");
+
+  Dibuja_Linea(ctx, K, 0, Cy, 0, Cy + h_p1, "#000000", GROSOR_TENS, 0, 0);
+  Dibuja_Linea(ctx, K, 0, Cy, - Kt * T_t_i_I, Cy, "#000000", GROSOR_TENS, 0, 0);
+  Dibuja_Linea(ctx, K, -Kt * T_t_i_I, Cy, -Kt * T_t_i_S, Cy + h_p1, "#000000", GROSOR_TENS, 0, 0);
+  Dibuja_Linea(ctx, K, -Kt * T_t_i_S, Cy + h_p1, 0, Cy + h_p1, "#000000", GROSOR_TENS, 0, 0);
+
+  // ***** Tensiones plasticas *****
+  Dibuja_Plastico_Existente(ctx, K, Kt, Cy, h_p1, fy_1);
+  ctx.restore();
+
+  // ***** Rotulos de tensiones *****
+  ctx.save();
+  ctx.resetTransform();
+  ctx.translate(W * 2.50 / N_COL, H / 2);
+  ctx.scale(K, K);
+  // tensiones de "Antes": en rojo sin negrita si superan fyd
+  Rotulo_Tension(ctx, K, T_t_i_S, fy_1, - Kt * T_t_i_S, -Cy - h_p1 - 3 / K, "left", "#000802", false);
+  Rotulo_Tension(ctx, K, T_t_i_I, fy_1, -Kt * T_t_i_I, -Cy + 16 / K, "right", "#000802", false);
+  ctx.restore();
+}
+
+
+// ===================================================================
+// MITAD DERECHA: perfil (+ refuerzo) y tensiones totales
+// Sin refuerzo se dibuja el perfil existente con la carga total
+// ===================================================================
+function Dibuja_Derecha(ctx, d) {
+  const { W, H, K, Kt, Cx, Cy, Refuerzo, perf_1, perf_2, p1, p2, p3,
+          cdg_Y, fy_1, h_p, h_ref, fy_ref, Ts, Tm1, Tm2, Ti } = d;
+  const h_p1 = p1.H;
+  const b_p1 = p1.B;
+
+  // ***** Seccion: perfil existente + refuerzo *****      (columna 3)
+  ctx.save();
+  ctx.resetTransform();
+  ctx.translate(W * 4.75 / N_COL, H / 2);
+  ctx.scale(K, -K);
+
+  Dibuja_Perfil_Existente(ctx, K, Cx, Cy, perf_1, p1);
+
+  if (Refuerzo == 2) {
+    switch (perf_2) {
+      case "T":
+        Dibuja_Perfil_T(ctx, K, Cx, Cy, p2.H, p2.B, p2.Tw, p2.Tf, p2.r1, p2.r2, p2.ycdg, COLOR_REFUER, 2, 0, 0);
+        break;
+      case "MedioIPN":
+        Dibuja_medio_Perfil_IPN(ctx, K, Cx, Cy, p2.H, p2.B, p2.Tw, p2.Tf, p2.r1, p2.r2, p2.ycdg, TG_IPN, COLOR_REFUER, 2, 0, 0);
+        break;
+      default:
+        Dibuja_medio_Perfil_H(ctx, K, Cx, Cy, p2.H, p2.B, p2.Tw, p2.Tf, p2.r1, p2.ycdg, COLOR_REFUER, 2, 0, 0);
     }
-    /* if ((Refuerzo == 2)) {
-       if (perf_2 == "T") {
-         Dibuja_Perfil_T(ctx, K, Cx, Cy, h_p2, b_p2, tw_p2, tf_p2, r1_p2, r2_p2, cdg_y_p2, "#720a61", 2, 0, 0)
-       } else {
-         Dibuja_medio_Perfil_H(ctx, K, Cx, Cy, h_p2, b_p2, tw_p2, tf_p2, r1_p2, cdg_y_p2, "#720a61", 2, 0, 0)
-       }
-     }*/
-
-    if ((Refuerzo == 2)) {
-      switch (perf_2) {
-        case "T":
-          Dibuja_Perfil_T(ctx, K, Cx, Cy, h_p2, b_p2, tw_p2, tf_p2, r1_p2, r2_p2, cdg_y_p2, "#720a61", 2, 0, 0);
-          break;
-        case "MedioIPN":
-          Dibuja_medio_Perfil_IPN(ctx, K, Cx, Cy, h_p2, b_p2, tw_p2, tf_p2, r1_p2, r2_p2, cdg_y_p2, 0.1405408, "#720a61", 2, 0, 0);
-          break;
-        default:
-          Dibuja_medio_Perfil_H(ctx, K, Cx, Cy, h_p2, b_p2, tw_p2, tf_p2, r1_p2, cdg_y_p2, "#720a61", 2, 0, 0);
-      }
-    }
-
-    if (Refuerzo == 3) { Dibuja_Platabanda(ctx, K, Cx, Cy, h_p3, b_p3, "#720a61", 2, 0, 0) }
-    if (Refuerzo != "1") { Dibuja_CDG(ctx, K, Cx, Cy, cdg_Y, "#000000", Math.max(tw_p1, tw_p2) / 3, 0, 0); }
-
-
-    // ***** Dibuja cotas cdg y brazo momento plástico *****
-    const x_cdg = 1.2 * b_p1 / 2;
-    Dibuja_Linea(ctx, K, -0.95 * x_cdg, Cy + 10 * cdg_Y, -0.95 * x_cdg, Cy - 12 / K + (h_p1 + 10 * cdg_Y) / 2, "#000000", 1, 0, 0);
-    Dibuja_Linea(ctx, K, -0.95 * x_cdg, Cy + 12 / K + (h_p1 + 10 * cdg_Y) / 2, -0.95 * x_cdg, Cy + h_p1, "#000000", 1, 0, 0);
-    Dibuja_Linea(ctx, K, -0.95 * x_cdg - 5 / K, Cy + h_p1, -0.95 * x_cdg + 4 / K, Cy + h_p1, "#000000", 1, 0, 0);
-    Dibuja_Linea(ctx, K, -0.95 * x_cdg - 5 / K, Cy + 10 * cdg_Y, -0.95 * x_cdg + 4 / K, Cy + 10 * cdg_Y, "#000000", 1, 0, 0);
-
-    Dibuja_Linea(ctx, K, 0.95 * x_cdg, Cy + h_p1 - 10 * h_p, 0.95 * x_cdg, Cy + h_p1 - 10 * h_p / 2 - 12 / K, "#000000", 1, 0, 0);
-    Dibuja_Linea(ctx, K, 0.95 * x_cdg, Cy + h_p1 - 10 * h_p / 2 + 12 / K, 0.95 * x_cdg, Cy + h_p1, "#000000", 1, 0, 0);
-    Dibuja_Linea(ctx, K, 0.95 * x_cdg - 5 / K, Cy + h_p1 - 10 * h_p, 0.95 * x_cdg + 5 / K, Cy + h_p1 - 10 * h_p, "#000000", 1, 0, 0);
-    Dibuja_Linea(ctx, K, 0.95 * x_cdg - 5 / K, Cy + h_p1, 0.95 * x_cdg + 5 / K, Cy + h_p1, "#000000", 1, 0, 0);
-
-    ctx.resetTransform()
-    ctx.translate(canvas.width * 4.75 / nC, canvas.height / 2);
-    ctx.scale(K, K);
-    ctx.font = (15 / K) + "px Arial";
-    ctx.fillStyle = "#000000";
-    ctx.textAlign = "center";
-    ctx.fillText("cdg" + " = " + (h_p1 / 10 - cdg_Y).toFixed(2), -x_cdg, -Cy - (h_p1 + 10 * cdg_Y) / 2 + 5 / K);
-    ctx.fillText("ypl" + " = " + (h_p).toFixed(2), 0.95 * x_cdg, -Cy - h_p1 + 10 * h_p / 2 + 5 / K);
-    ctx.restore();
-
-
-    // ***** Dibuja tensiones de perfil + refuerzo *****
-    ctx.resetTransform()
-    ctx.translate(canvas.width * 6.5 / nC, canvas.height / 2);
-    ctx.scale(K, -K);
-
-    Dibuja_Linea(ctx, K, -0.86 * 1.5 * canvas.width / nC, Cy, -Kt * Tm2, Cy, "#000000", 0.5, 3, 3);
-    Dibuja_Linea(ctx, K, 0, Cy - (Refuerzo == 2) * h_p2 - (Refuerzo == 3) * h_p3, 0, Cy + h_p1, "#1b094f", 2, 0, 0);
-
-
-    Dibuja_Linea(ctx, K, 0, Cy - (Refuerzo == 2) * h_p2 - (Refuerzo == 3) * h_p3, -Kt * Ti, Cy - (Refuerzo == 2) * h_p2 - (Refuerzo == 3) * h_p3, "#000000", 2, 0, 0);
-    Dibuja_Linea(ctx, K, -Kt * Ti, Cy - (Refuerzo == 2) * h_p2 - (Refuerzo == 3) * h_p3, -Kt * Tm2, Cy, "#000000", 2, 0, 0);
-    Dibuja_Linea(ctx, K, -Kt * Tm2, Cy, -Kt * Tm1, Cy, "#2d0599", 2, 0, 0);
-    Dibuja_Linea(ctx, K, -Kt * Tm1, Cy, -Kt * Ts, Cy + h_p1, "#000000", 2, 0, 0);
-    Dibuja_Linea(ctx, K, -Kt * Ts, Cy + h_p1, 0, Cy + h_p1, "#000000", 2, 0, 0);
-
-
-
-    // ***** Rótulos tensiones perfil reforzado *****
-    ctx.save();
-    ctx.resetTransform()
-    ctx.translate(canvas.width * 6.5 / nC, canvas.height / 2);
-    ctx.scale(K, K);
-    ctx.font = (12 / K) + "px Arial";
-    ctx.fillStyle = "#060114";
-    ctx.textAlign = "left";
-    ctx.fillText("\u03C3" + " = " + Ts.toFixed(3), - Kt * Ts, -Cy - h_p1 - 3 / K);
-
-    if (Refuerzo == 1) {
-      ctx.textAlign = "right";
-      ctx.fillText("AAAAAAAA" + " = " + Ti.toFixed(3), -Kt * Ti, -Cy + 16 / K);
-
-    } else {
-      ctx.textAlign = "right";
-      ctx.fillText("\u03C3" + " = " + Ti.toFixed(3), -Kt * Ti, -Cy + (Refuerzo == 2) * h_p2 + (Refuerzo == 3) * h_p3 + 16 / K);
-      ctx.textAlign = "right";
-      ctx.fillText("\u03C3" + " = " + Tm1.toFixed(3), -Kt * Tm1, -Cy + 12 / K);
-      ctx.restore();
-    }
-    ctx.restore();
-
-
-    // ***** Dibuja tensiones plasticas perfil reforzado *****
-    ctx.fillStyle = "#bc0b0b32";
-    ctx.strokeStyle = "#bc0b0b";
-    ctx.lineWidth = 1 / K;
-    ctx.beginPath();
-
-    if (h_p1 > 10 * h_p) {
-      if (Refuerzo == 2) {
-        ctx.moveTo(0, Cy - h_p2);
-        ctx.lineTo(-Kt * fy_2, Cy - h_p2);
-        ctx.lineTo(-Kt * fy_2, Cy);
-        ctx.lineTo(-Kt * fy_1, Cy);
-        ctx.lineTo(-Kt * fy_1, Cy + h_p1 - 10 * h_p);
-        ctx.lineTo(Kt * fy_1, Cy + h_p1 - 10 * h_p);
-        ctx.lineTo(Kt * fy_1, Cy + h_p1);
-        ctx.lineTo(0, Cy + h_p1);
-      }
-      if (Refuerzo == 3) {
-        ctx.moveTo(0, Cy - h_p3);
-        ctx.lineTo(-Kt * fy_3, Cy - h_p3);
-        ctx.lineTo(-Kt * fy_3, Cy);
-        ctx.lineTo(-Kt * fy_1, Cy);
-        ctx.lineTo(-Kt * fy_1, Cy + h_p1 - 10 * h_p);
-        ctx.lineTo(Kt * fy_1, Cy + h_p1 - 10 * h_p);
-        ctx.lineTo(Kt * fy_1, Cy + h_p1);
-        ctx.lineTo(0, Cy + h_p1);
-      }
-    } else {
-      if (Refuerzo == 2) {
-        ctx.moveTo(0, Cy - h_p2);
-        ctx.lineTo(-Kt * fy_2, Cy - h_p2);
-        ctx.lineTo(-Kt * fy_2, Cy + h_p1 - 10 * h_p);
-        ctx.lineTo(Kt * fy_2, Cy + h_p1 - 10 * h_p);
-        ctx.lineTo(Kt * fy_2, Cy);
-        ctx.lineTo(Kt * fy_1, Cy);
-        ctx.lineTo(Kt * fy_1, Cy + h_p1);
-        ctx.lineTo(0, Cy + h_p1);
-      }
-      if (Refuerzo == 3) {
-        ctx.moveTo(0, Cy - h_p3);
-        ctx.lineTo(-Kt * fy_3, Cy - h_p3);
-        ctx.lineTo(-Kt * fy_3, Cy + h_p1 - 10 * h_p);
-        ctx.lineTo(Kt * fy_3, Cy + h_p1 - 10 * h_p);
-        ctx.lineTo(Kt * fy_3, Cy);
-        ctx.lineTo(Kt * fy_1, Cy);
-        ctx.lineTo(Kt * fy_1, Cy + h_p1);
-        ctx.lineTo(0, Cy + h_p1);
-      }
-    }
-
-    ctx.fill();
-    ctx.stroke();
-    ctx.closePath();
-    ctx.restore();
-
   }
+  if (Refuerzo == 3) { Dibuja_Platabanda(ctx, K, Cx, Cy, p3.H, p3.B, COLOR_REFUER, 2, 0, 0); }
+  if (Refuerzo != 1) { Dibuja_CDG(ctx, K, Cx, Cy, cdg_Y, "#000000", 0, 0); }
 
-  ctx.resetTransform()
+  // ***** Cotas del cdg y del brazo del momento plastico *****
+  const x_cdg = 1.2 * b_p1 / 2;
+  Dibuja_Linea(ctx, K, -0.95 * x_cdg, Cy + 10 * cdg_Y, -0.95 * x_cdg, Cy - 12 / K + (h_p1 + 10 * cdg_Y) / 2, "#000000", 1, 0, 0);
+  Dibuja_Linea(ctx, K, -0.95 * x_cdg, Cy + 12 / K + (h_p1 + 10 * cdg_Y) / 2, -0.95 * x_cdg, Cy + h_p1, "#000000", 1, 0, 0);
+  Dibuja_Linea(ctx, K, -0.95 * x_cdg - 5 / K, Cy + h_p1, -0.95 * x_cdg + 4 / K, Cy + h_p1, "#000000", 1, 0, 0);
+  Dibuja_Linea(ctx, K, -0.95 * x_cdg - 5 / K, Cy + 10 * cdg_Y, -0.95 * x_cdg + 4 / K, Cy + 10 * cdg_Y, "#000000", 1, 0, 0);
+
+  Dibuja_Linea(ctx, K, 0.95 * x_cdg, Cy + h_p1 - 10 * h_p, 0.95 * x_cdg, Cy + h_p1 - 10 * h_p / 2 - 12 / K, "#000000", 1, 0, 0);
+  Dibuja_Linea(ctx, K, 0.95 * x_cdg, Cy + h_p1 - 10 * h_p / 2 + 12 / K, 0.95 * x_cdg, Cy + h_p1, "#000000", 1, 0, 0);
+  Dibuja_Linea(ctx, K, 0.95 * x_cdg - 5 / K, Cy + h_p1 - 10 * h_p, 0.95 * x_cdg + 5 / K, Cy + h_p1 - 10 * h_p, "#000000", 1, 0, 0);
+  Dibuja_Linea(ctx, K, 0.95 * x_cdg - 5 / K, Cy + h_p1, 0.95 * x_cdg + 5 / K, Cy + h_p1, "#000000", 1, 0, 0);
+  ctx.restore();
+
+  // Textos de las cotas
+  ctx.save();
+  ctx.resetTransform();
+  ctx.translate(W * 4.75 / N_COL, H / 2);
+  ctx.scale(K, K);
+  Rotulo_Cota(ctx, K, "y", "cdg", h_p1 / 10 - cdg_Y, -x_cdg, -Cy - (h_p1 + 10 * cdg_Y) / 2 + 4 / K);
+  Rotulo_Cota(ctx, K, "y", "pl", h_p, 0.95 * x_cdg, -Cy - h_p1 + 10 * h_p / 2 + 4 / K);
+  ctx.restore();
+
+  // ***** Tensiones elasticas totales *****              (columna 4)
+  ctx.save();
+  ctx.resetTransform();
+  ctx.translate(W * 6.5 / N_COL, H / 2);
+  ctx.scale(K, -K);
+
+  const y_inf = Cy - h_ref;                         // fibra inferior (refuerzo o perfil)
+  const tm1 = (Refuerzo == 1) ? Ti : Tm1;           // sin refuerzo no hay union:
+  const tm2 = (Refuerzo == 1) ? Ti : Tm2;           // en el dibujo sigma_m = sigma_i
+
+  if (Refuerzo == 1) {
+    Dibuja_Linea(ctx, K, -0.86 * 1.5 * W / N_COL, Cy + h_p1 / 2, 0, Cy + h_p1 / 2, "#000000", 0.5, 3, 3);
+  } else {
+    Dibuja_Linea(ctx, K, -0.86 * 1.5 * W / N_COL, Cy, -Kt * tm2, Cy, "#000000", 0.5, 3, 3);
+  }
+  Raya_Diagrama(ctx, K, [[0, y_inf], [-Kt * Ti, y_inf], [-Kt * tm2, Cy], [-Kt * tm1, Cy],
+                         [-Kt * Ts, Cy + h_p1], [0, Cy + h_p1]], "#000000");
+
+  Dibuja_Linea(ctx, K, 0, y_inf, 0, Cy + h_p1, "#1b094f", GROSOR_TENS, 0, 0);
+
+  Dibuja_Linea(ctx, K, 0, y_inf, -Kt * Ti, y_inf, "#000000", GROSOR_TENS, 0, 0);
+  Dibuja_Linea(ctx, K, -Kt * Ti, y_inf, -Kt * tm2, Cy, "#000000", GROSOR_TENS, 0, 0);
+  Dibuja_Linea(ctx, K, -Kt * tm2, Cy, -Kt * tm1, Cy, "#2d0599", GROSOR_TENS, 0, 0);
+  Dibuja_Linea(ctx, K, -Kt * tm1, Cy, -Kt * Ts, Cy + h_p1, "#000000", GROSOR_TENS, 0, 0);
+  Dibuja_Linea(ctx, K, -Kt * Ts, Cy + h_p1, 0, Cy + h_p1, "#000000", GROSOR_TENS, 0, 0);
+
+  // ***** Rotulos de tensiones *****  (con su propia escala para el texto)
+  ctx.save();
+  ctx.resetTransform();
+  ctx.translate(W * 6.5 / N_COL, H / 2);
+  ctx.scale(K, K);
+  // fibra superior y union (lado del perfil existente): fy_1; fibra inferior: fy del refuerzo (fy_1 si no hay)
+  Rotulo_Tension(ctx, K, Ts, fy_1, - Kt * Ts, -Cy - h_p1 - 3 / K, "left", "#060114");
+  Rotulo_Tension(ctx, K, Ti, fy_ref, -Kt * Ti, -Cy + h_ref + 16 / K, "right", "#060114");
+  if (Refuerzo != 1) {
+    Rotulo_Tension(ctx, K, Tm1, fy_1, -Kt * Tm1, -Cy + 12 / K, "right", "#060114");     // ala inferior del existente
+    Rotulo_Tension(ctx, K, Tm2, fy_ref, -Kt * Tm2, -Cy + 12 / K, "left", "#060114");    // parte superior del refuerzo
+  }
+  ctx.restore();
+
+  // ***** Tensiones plasticas *****
+  if (Refuerzo == 1) {
+    Dibuja_Plastico_Existente(ctx, K, Kt, Cy, h_p1, fy_1);
+  } else {
+    Estilo_Plastico(ctx, K);
+    ctx.beginPath();
+    const y_pl = Cy + h_p1 - 10 * h_p;            // altura de la fibra neutra plastica
+    if (h_p1 > 10 * h_p) {
+      // fibra neutra plastica dentro del perfil existente
+      ctx.moveTo(0, y_inf);
+      ctx.lineTo(-Kt * fy_ref, y_inf);
+      ctx.lineTo(-Kt * fy_ref, Cy);
+      ctx.lineTo(-Kt * fy_1, Cy);
+      ctx.lineTo(-Kt * fy_1, y_pl);
+      ctx.lineTo(Kt * fy_1, y_pl);
+      ctx.lineTo(Kt * fy_1, Cy + h_p1);
+      ctx.lineTo(0, Cy + h_p1);
+    } else {
+      // fibra neutra plastica dentro del refuerzo
+      ctx.moveTo(0, y_inf);
+      ctx.lineTo(-Kt * fy_ref, y_inf);
+      ctx.lineTo(-Kt * fy_ref, y_pl);
+      ctx.lineTo(Kt * fy_ref, y_pl);
+      ctx.lineTo(Kt * fy_ref, Cy);
+      ctx.lineTo(Kt * fy_1, Cy);
+      ctx.lineTo(Kt * fy_1, Cy + h_p1);
+      ctx.lineTo(0, Cy + h_p1);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+
+// ===================================================================
+// REDRAW: prepara los datos y llama a las dos mitades
+// Se llama al actualizar el formulario, y sin argumentos al redimensionar
+// ===================================================================
+function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1, fy_2, fy_3, Tens_T, h_p) {
+  // Llamada sin argumentos (p. ej. al redimensionar): repinta con los ultimos datos
+  if (arguments.length === 0) {
+    if (!window._ultimosArgs) return;
+    return redraw(...window._ultimosArgs);
+  }
+  window._ultimosArgs = Array.from(arguments);
+
+  const canvas = document.getElementById("myCanvas");
+  const ctx = canvas.getContext("2d");
+  ctx.resetTransform();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const [T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Tm1, Tm2, Ti] = Tens_T;
+
+  // Canto y ancho del refuerzo (0 si no hay)
+  let h_ref = 0, b_ref = 0, fy_ref = fy_1;
+  if (Refuerzo == 2) { h_ref = perf_p2.H; b_ref = perf_p2.B; fy_ref = fy_2; }
+  if (Refuerzo == 3) { h_ref = perf_p3.H; b_ref = perf_p3.B; fy_ref = fy_3; }
+
+  // Tamano total y posicion vertical (Cy = cota de la union entre perfil y refuerzo)
+  const h_max = perf_p1.H + h_ref;
+  const b_max = Math.max(perf_p1.B, b_ref);
+  const Cx = 0;
+  const Cy = (h_ref - perf_p1.H) / 2;
+
+  // Escala de la geometria (K) y de las tensiones (Kt)
+  const Kh = 2 * canvas.width * 0.90 / N_COL / b_max;
+  const Kv = canvas.height * 0.90 / h_max;
+  const K = Math.min(Kv, Kh);
+
+  const fy = Math.max(fy_1, fy_2 * (Refuerzo == 2), fy_3 * (Refuerzo == 3));
+  let Kt = Math.abs(Math.min(T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Ti, Tm1, Tm2, fy));
+  Kt = Math.max(T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Ti, Tm1, Tm2, fy, Kt);
+  Kt = 0.80 * (canvas.width * 1.50 / N_COL / K - b_max / 2) / Kt;
+
+  const d = {
+    W: canvas.width, H: canvas.height, K, Kt, Cx, Cy,
+    Refuerzo, perf_1, perf_2, p1: perf_p1, p2: perf_p2, p3: perf_p3,
+    cdg_Y, fy_1, fy_ref, h_p, h_ref,
+    T_t_i_S, T_t_i_I, Ts, Tm1, Tm2, Ti
+  };
+
+  Dibuja_Izquierda(ctx, d);
+  Dibuja_Derecha(ctx, d);
+
+  ctx.resetTransform();
 }
 
 
@@ -546,8 +570,6 @@ function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1
     const ctx = $canvas[0].getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     redraw();
-    const canvas_ = document.getElementById("myCanvas"); //const canvas = document.querySelector("canvas");
-    const ctx_ = canvas_.getContext("2d");
   }
 
 
@@ -555,12 +577,19 @@ function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1
   resizeCanvasToCssSize();
 
   // ---- Minimize / Close ----
+  // Boton minimizar / restaurar: muestra "−" con la ventana abierta y "+" con la ventana minimizada
+  function actualizaBotonMin() {
+    const minimizada = $win.hasClass("minimized");
+    $("#minBtn")
+      .html(minimizada ? "+" : "&minus;")
+      .attr("aria-label", minimizada ? "Restaurar" : "Minimizar")
+      .attr("title", minimizada ? "Restaurar" : "Minimizar");
+  }
+
   $("#minBtn").on("click", function () {
     $win.toggleClass("minimized");
-  });
-
-  $("#closeBtn").on("click", function () {
-    $win.hide();
+    actualizaBotonMin();
+    if (!$win.hasClass("minimized")) resizeCanvasToCssSize();   // al restaurar, repinta
   });
 
   // ---- Bring to front on click (simple z-index bump) ----
@@ -568,12 +597,6 @@ function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1
   $win.on("mousedown touchstart", function () {
     topZ += 1;
     $win.css("z-index", topZ);
-  });
-
-  $("#openDibujoBtn").on("click", function () {
-    $win.removeClass("minimized");
-    $win.show();
-    resizeCanvasToCssSize();
   });
 
 
