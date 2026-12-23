@@ -40,8 +40,15 @@
         data-bs-target="#consideracionesModal">
         CONSIDERACIONES
       </button>-->
+
+      <button type="button" id="openDibujoBtn" class="btn btn-outline-secondary btn-sm me-3"> DIBUJO </button>
+
     </div>
   </nav>
+
+  <div id="avisoDatos" class="alert alert-warning py-1 px-3 mx-3 my-2" style="display: none;">
+    Hay datos no válidos (marcados en rojo). Los resultados no están actualizados.
+  </div>
 
   <form id="configForm" novalidate style="justify-content: space-between; display: flex;" class="container-fluid">
 
@@ -109,7 +116,7 @@
                 </td>
                 <td>
                   <input type="number" style="text-align: right; height: 25px;" class="form-control" id="Luz" name="Luz"
-                    value="5.00" min="0.50" step="0.01">
+                    value="5.00" min="0.50" step="0.01" required>
                 </td>
               </tr>
             </tbody>
@@ -433,7 +440,7 @@
                 <td>cm</td>
                 <td>cm<sup>3</sup></td>
                 <td>cm</td>
-                <td>kN·m</sup></td>
+                <td>kN·m</td>
               </tr>
             </thead>
             <tbody>
@@ -493,7 +500,7 @@
                 <td style="width: 7em">Permanente:</td>
                 <td>
                   <input style="text-align: right; height: 25px;" type="number" class="form-control" id="q_p_i"
-                    name="q_p_i" value="7.000" step="0.001">
+                    name="q_p_i" value="7.000" step="0.001" required>
                 </td>
                 <td id="M_p_i"></td>
                 <td id="V_p_i"></td>
@@ -508,7 +515,7 @@
                 <td>Sobrecarga:</td>
                 <td>
                   <input type="number" style="text-align: right; height: 25px;" class="form-control" id="q_s_i"
-                    name="q_s_i" value="3.500" step="0.001">
+                    name="q_s_i" value="3.500" step="0.001" required>
                 </td>
                 <td id="M_s_i"></td>
                 <td id="V_s_i"></td>
@@ -533,7 +540,7 @@
                 <td> Permanente:</td>
                 <td>
                   <input type="number" style="text-align: right; height: 25px;" class="form-control" id="q_p_f"
-                    name="q_p_f" value="7.900" step="0.001">
+                    name="q_p_f" value="7.900" step="0.001" required>
                 </td>
                 <td id="M_p_f"></td>
                 <td id="V_p_f"></td>
@@ -547,7 +554,7 @@
                 <td> Sobrecarga:</td>
                 <td>
                   <input type="number" style="text-align: right; height: 25px;" class="form-control" id="q_s_f"
-                    name="q_s_f" value="8.800" step="0.001">
+                    name="q_s_f" value="8.800" step="0.001" required>
                 </td>
                 <td id="M_s_f"></td>
                 <td id="V_s_f"></td>
@@ -886,12 +893,30 @@
         const invalidos = Array.from(form.elements).filter(el =>
           el.willValidate && !el.checkValidity() &&
           !(el.name && el.name.startsWith('p3_') && refSel !== '3'));
+
         if (invalidos.length > 0) {
           e.stopPropagation();
           form.classList.add('was-validated');
+          document.getElementById('avisoDatos').style.display = 'block';
+          document.getElementById('tablaESF').style.opacity = 0.3;
+          document.getElementById('table-geometry-PE2').style.opacity = 0.3;
           return;
         }
         form.classList.remove('was-validated');
+        document.getElementById('avisoDatos').style.display = 'none';
+        document.getElementById('tablaESF').style.opacity = 1;
+        document.getElementById('table-geometry-PE2').style.opacity = 1;
+
+
+
+
+
+
+
+
+
+
+
         const data = new FormData(form);
         callBackGForm(data);
         setRefuerzo()

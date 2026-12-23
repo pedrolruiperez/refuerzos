@@ -125,6 +125,7 @@ function Dibuja_medio_Perfil_H(ctx, coef, Desp_x, Desp_y, h, b, tw, tf, r, cdgY,
   ctx.arc(Desp_x, Desp_y - h + 10 * cdgY, 4 / coef, 0, 2 * Math.PI, true);
   ctx.fill();
 
+  ctx.beginPath(); 
   ctx.moveTo(Desp_x - tw / 2, Desp_y);
   ctx.lineTo(Desp_x + tw / 2, Desp_y);
   ctx.arcTo(Desp_x + tw / 2, Desp_y - h + tf, Desp_x + b / 2, Desp_y - h + tf, r);
@@ -206,7 +207,7 @@ function Dibuja_Perfil_IPN(ctx, coef, Desp_x, Desp_y, h, b, tw, tf, r1, r2, tg, 
 }
 
 function Dibuja_medio_Perfil_IPN(ctx, coef, Desp_x, Desp_y, h, b, tw, tf, r1, r2, cdgY, tg, col, esp, tl1, tl2) {
-  Dibuja_Linea(ctx, coef, Desp_x - b / 4, Desp_y -h + cdgY * 10, Desp_x + b / 4, Desp_y -h + cdgY * 10, col, 1, 6, 4);
+  Dibuja_Linea(ctx, coef, Desp_x - b / 4, Desp_y - h + cdgY * 10, Desp_x + b / 4, Desp_y - h + cdgY * 10, col, 1, 6, 4);
 
   ctx.fillStyle = col;
   ctx.strokeStyle = col;
@@ -528,52 +529,6 @@ function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1
 
   }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  /* if (Refuerzo == 1) {
-     ctx.fillStyle = "#bc0b0b3c";
-     ctx.strokeStyle = "#bc0b0bc3";
-     ctx.lineWidth = 1;
-     ctx.beginPath();
-     ctx.resetTransform()
-     ctx.translate(canvas.width * 6 / nC, canvas.height / 2);
-     ctx.scale(K, -K);
- 
-     ctx.moveTo(0, Cy);
-     ctx.lineTo(-Kt * fy_1, Cy);
-     ctx.lineTo(-Kt * fy_1, Cy + h_p1 / 2);
-     ctx.lineTo(Kt * fy_1, Cy + h_p1 / 2);
-     ctx.lineTo(Kt * fy_1, Cy + h_p1);
-     ctx.lineTo(0, Cy + h_p1);
- 
-     ctx.fill();
-     ctx.stroke();
-     ctx.closePath();
-     ctx.restore();
-   }*/
-
   ctx.resetTransform()
 }
 
@@ -614,6 +569,13 @@ function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1
     topZ += 1;
     $win.css("z-index", topZ);
   });
+
+  $("#openDibujoBtn").on("click", function () {
+    $win.removeClass("minimized");
+    $win.show();
+    resizeCanvasToCssSize();
+  });
+
 
   // ---- Dragging (mouse + touch) ----
   let dragging = false;

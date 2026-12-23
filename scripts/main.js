@@ -121,7 +121,7 @@ function Rect_eq(Refuerzo, h_p1, b_p1, tw_p1, tf_p1, h_p2, b_p2, tw_p2, tf_p2, h
 
    switch (true) {
       case (F0 < F1):                           // Caso imposible
-         d = A0 / (b_p1 / 10);                     //En cm
+         d = F0 / (b_p1 / 10) / fy1;                 //En cm
          y_S = d / 2;                              //En cm
          y_p = d;                                  //En cm
 
@@ -137,9 +137,9 @@ function Rect_eq(Refuerzo, h_p1, b_p1, tw_p1, tf_p1, h_p2, b_p2, tw_p2, tf_p2, h
          }
          y_p = d;
          z_p = (y_I - y_S);
-         Mpl = F0 * z_p / 100;
+         Mpl = F0 * z_p / 100;                  //En kNm
          Wp = 0;
-         //    Wp = z_p * F0 / fy1;              //En cm³
+         //    Wp = z_p * F0 / fy1;             //En cm³
          //   Mpl = Wp * fy1 / 100;             //En kNm
          break;
 
@@ -161,7 +161,7 @@ function Rect_eq(Refuerzo, h_p1, b_p1, tw_p1, tf_p1, h_p2, b_p2, tw_p2, tf_p2, h
          z_p = (y_I - y_S);
          Mpl = F0 * z_p / 100;
          Wp = 0;
-         //     Wp = z_p * F0 / fy1;              //En cm³
+         //     Wp = z_p * F0 / fy1;               //En cm³
          //      Mpl = Wp * fy1 / 100;             //En kNm
          break;
 
@@ -392,7 +392,7 @@ function callBackGForm(data) {
    console.log("");
 
    const W_pl_I = Wpy_p1;
-   const M_pl_I = W_pl_I * fy_p1;
+   const M_pl_I = W_pl_I * fy_p1 / 100;
    const W_pl_F = W_pl;
    const M_pl_F = M_pl;
 
@@ -457,26 +457,6 @@ function callBackGForm(data) {
    console.log("      T_total_fin_S=", T_total_fin_S, "  T_total_fin_M", T_total_fin_M, "    T_total_fin_I=", T_total_fin_I);
    console.log("");
 
-
-
-   // let T_Sup = 0;
-   // let T_Med_1 = 0;
-   // let T_Med_2 = 0;
-   // let T_Inf = 0;
-
-   // if (Refuerzo === "1") {
-   //    T_Sup = T_total_ini_S;
-   //    T_Med_1 = 0;
-   //    T_Med_2 = 0;
-   //    //  let T_Med_1 = "";
-   //    //  let T_Med_2 = "";
-   //    T_Inf = T_total_ini_I;
-   // } else {
-   //    T_Sup = T_total_ini_S + T_total_fin_S;
-   //    T_Med_1 = T_total_ini_I + T_total_fin_M;
-   //    T_Med_2 = T_total_fin_M;
-   //    T_Inf = T_total_fin_I;
-   // }
 
    if (Refuerzo === "1") {
       T_Sup = T_total_ini_S + T_total_fin_S;
