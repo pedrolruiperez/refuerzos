@@ -1000,7 +1000,7 @@
       formData.Refuerzo = form.Refuerzo.value;
 
       // Guardar en localStorage
-      localStorage.setItem('configFormState', JSON.stringify(formData));
+      localStorage.setItem('configFormState_REF', JSON.stringify(formData));
     }
 
 
@@ -1011,7 +1011,7 @@
   <script>
     // Función para cargar el estado del formulario
     function cargarEstadoFormulario() {
-      const savedData = localStorage.getItem('configFormState');
+      const savedData = localStorage.getItem('configFormState_REF');
       if (!savedData) return;
 
       const formData = JSON.parse(savedData);
