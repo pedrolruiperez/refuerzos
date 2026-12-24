@@ -273,7 +273,7 @@ function Rotulo_Tension(ctx, K, valor, fyd, x, y, align, color, negrita = true) 
   ctx.font = ((supera && negrita) ? "bold " : "") + (TXT_TENS / K) + "px Arial";
   ctx.fillStyle = supera ? COLOR_SUPERA : color;
   ctx.textAlign = align;
-  ctx.fillText("\u03C3" + " = " + valor.toFixed(3), x, y);
+  ctx.fillText("\u03C3" + " = " + valor.toFixed(2), x, y);
 }
 
 // Rotulo de cota con subindice, centrado en (x, y): p. ej. base "y", sub "cdg" -> y_cdg = 16.32

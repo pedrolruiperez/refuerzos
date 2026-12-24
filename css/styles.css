@@ -139,12 +139,11 @@ td:nth-child(14) {
   position: fixed;
   /* Diferencias entre relative, absolute, fixed, o sticky ???*/
   /* top: 65px; */
-  top: 405px;
+  top: 385px;
   /* Separa la ventana 55 píxeles del borde superior del navegador*/
   left: 45%;  /*calc(100% - 650px);*/
   /* La posiciona a la derecha de la ventana -492px*/
   width: 987px;
-  bottom: 95;
 
   /* Ancho ventana*/
   z-index: 1080;

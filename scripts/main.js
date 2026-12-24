@@ -353,8 +353,8 @@ function callBackGForm(data) {
    const Wez_p3 = +(Iz_p3 / (b_p3 / 2 / 10)).toFixed(4);
    const Wpy_p3 = +(h_p3 * A_p3 / 40).toFixed(4);
    const Wpz_p3 = +(b_p3 * A_p3 / 40).toFixed(4);
-   const iy_p3 = (Math.sqrt(Iy_p3 / A_p3)).toFixed(4);
-   const iz_p3 = (Math.sqrt(Iz_p3 / A_p3)).toFixed(4);
+   const iy_p3 = (Math.sqrt(Iy_p3 / A_p3)).toFixed(2);
+   const iz_p3 = (Math.sqrt(Iz_p3 / A_p3)).toFixed(2);
    const cdg_y_p3 = h_p3 / 20;
 
    switch (acero_p3) {
@@ -470,6 +470,7 @@ function callBackGForm(data) {
    console.log("");
 
 
+   let T_Sup, T_Med_1, T_Med_2, T_Inf;    // tensiones de la fila TOTAL
    if (Refuerzo === "1") {
       T_Sup = T_total_ini_S + T_total_fin_S;
       T_Med_1 = 0;
