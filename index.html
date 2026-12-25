@@ -78,6 +78,16 @@
       border-color: rgba(0, 0, 0, 0.18) !important;
     }
 
+    /* Cabeceras verdes de REFUERZO, PERFIL DE REFUERZO y PLATABANDA: color opaco en las celdas
+       (la clase table-light pone un gris debajo) */
+    tr[style*="#7FA88A"] > th {
+      background-color: #7FA88A !important;
+    }
+
+    #tablaESF thead tr:not(.fila-unidades) th {
+      background-color: #E07272 !important;
+    }
+
     #tablaESF .fila-unidades th {
       background-color: #f8f9fa !important;
     }
@@ -105,12 +115,80 @@
     #canvasWindow canvas {
       border: none;
     }
+
+    /* Botones de la barra superior: no aumentan la altura de la barra (48 px) */
+    .btn-barra {
+      height: 30px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    /* ===== PDF (impresion) ===== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .botones-exportar,
+      #avisoDatos,
+      #canvasWindow {
+        display: none !important;
+      }
+
+      /* todo en una columna */
+      #configForm {
+        display: block !important;
+      }
+
+      #configForm > div {
+        width: 100% !important;
+      }
+
+      .table-responsive {
+        overflow: visible !important;
+      }
+
+      table,
+      .caja-ancho-comun,
+      #bloqueDibujoImpresion {
+        break-inside: avoid;
+      }
+
+      #tablaESF {
+        margin-top: 24px;
+      }
+
+      #imgDibujoImpresion {
+        width: 100%;
+        max-width: 708px;
+        border: 1px solid #adb5bd;
+        margin-top: 12px;
+      }
+    }
   </style>
 </head>
 
 <body>
   <nav class="navbar navbar-light bg-light">
     <a class="navbar-brand" href="#"> CALCULO REFUERZOS DE VIGAS METALICAS</a>
+    <!-- Exportar / guardar / abrir -->
+    <div class="botones-exportar d-flex gap-2 ms-auto me-3">
+      <button type="button" id="btnPDF" class="btn btn-outline-secondary btn-sm btn-barra" title="Exportar a PDF (imprimir)">
+        <i class="bi bi-file-earmark-pdf"></i> Exportar PDF</button>
+      <button type="button" id="btnDXF" class="btn btn-outline-secondary btn-sm btn-barra" title="Exportar el dibujo a DXF (cm, escala 1:1)">
+        <i class="bi bi-bounding-box-circles"></i> Exportar DXF</button>
+      <button type="button" id="btnGuardarCaso" class="btn btn-outline-secondary btn-sm btn-barra" title="Guardar los datos del caso">
+        <i class="bi bi-save"></i> Guardar caso</button>
+      <button type="button" id="btnAbrirCaso" class="btn btn-outline-secondary btn-sm btn-barra" title="Abrir un caso guardado">
+        <i class="bi bi-folder2-open"></i> Abrir caso</button>
+      <input type="file" id="inputAbrirCaso" accept=".json,application/json" hidden>
+    </div>
     <div>
       <!-- Trigger button for Recomendaciones -->
       <!-- <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal"
@@ -135,6 +213,9 @@
     Hay datos no válidos (marcados en rojo). Los resultados no están actualizados.
   </div>
 
+  <!-- Solo en el PDF: titulo del caso -->
+  <h5 id="tituloImpresion" class="d-none d-print-block mx-3 mt-2 mb-0"></h5>
+
   <form id="configForm" novalidate style="justify-content: space-between; display: flex;" class="container-fluid">
 
     <!-- caja de PERFIL EXISTENTE, Propiedades, REFUERZO, PERFIL DE REFUERZO, Propiedades, PLATABANDA, Propiedades -->
@@ -145,7 +226,7 @@
           <table class="table table-bordered align-middle text-end table-nonfluid" id="tablaPE">
             <thead class="table-light">
               <tr>
-                <th style="background-color: #304dad8a; text-align: left;" colspan="5"> PERFIL EXISTENTE</th>
+                <th style="background-color: #7484B3; text-align: left;" colspan="5"> PERFIL EXISTENTE</th>
               </tr>
               <tr style="text-align: left;">
                 <td style="width: 6em;">Acero</td>
@@ -200,7 +281,7 @@
           <table class="table table-bordered align-left text-end table-nonfluid" id="table-geometry-PE1">
             <thead class="table-light">
               <tr>
-                <th style="background-color:  #304dad4d; text-align: left; font-weight: normal;"
+                <th style="background-color: #9DA8C7; text-align: left; font-weight: normal;"
                   colspan="14">Propiedades
                   geométricas </th>
               </tr>
@@ -263,7 +344,7 @@
             <!-- REFUERZO-->
             <table class="table table-bordered align-middle text-end table-nonfluid ">
               <thead class="table-light">
-                <tr style="background-color:  #720a6162;">
+                <tr style="background-color: #7FA88A;">
                   <th style="text-align: left;">REFUERZO</th>
                 </tr>
               </thead>
@@ -296,7 +377,7 @@
             <table class="table table-bordered align-middle text-end table-nonfluid" id="tablaREF2a"
               style="display:none;">
               <thead class="table-light">
-                <tr style="background-color:  #720a6162;">
+                <tr style="background-color: #7FA88A;">
                   <th style="text-align: left;" colspan="3">PERFIL de REFUERZO</th>
                 </tr>
               </thead>
@@ -338,7 +419,7 @@
             <table class="table table-bordered align-middle text-end table-nonfluid" id="tablaREF3a"
               style="display:none;">
               <thead class="table-light">
-                <tr style="background-color:  #720a6162;">
+                <tr style="background-color: #7FA88A;">
                   <th colspan="3" style="text-align: left; ">PLATABANDA</th>
                 </tr>
                 <tr>
@@ -357,10 +438,10 @@
                     </select>
                   </td>
                   <td><input style="text-align: right; height: 25px;" type="number" class="form-control" id="p3_b" name="p3_b" value="50"
-                      min="5" step="1">
+                      min="5" step="1" required>
                   </td>
                   <td><input style="text-align: right; height: 25px;" type="number" class="form-control" id="p3_t" name="p3_t" value="10"
-                      min="5" step="1">
+                      min="5" step="1" required>
                   </td>
                 </tr>
               </tbody>
@@ -372,7 +453,7 @@
             <thead class="table-light">
               <tr>
                 <th colspan="14"
-                  style="text-align: left; background-color: #720a6148; font-weight: normal;"> Propiedades
+                  style="text-align: left; background-color: #A9C7B1; font-weight: normal;"> Propiedades
                   geométricas</th>
               </tr>
             </thead>
@@ -434,7 +515,7 @@
             <thead class="table-light">
               <tr>
                 <th colspan="13"
-                  style="background-color: #720a6148; text-align: left; font-weight: normal;"> Propiedades
+                  style="background-color: #A9C7B1; text-align: left; font-weight: normal;"> Propiedades
                   geométricas </th>
               </tr>
             </thead>
@@ -488,7 +569,7 @@
           <table class="table table-bordered align-left text-end table-nonfluid" id="table-geometry-PE2">
             <thead class="table-light">
               <tr>
-                <th style="background-color: rgb(188, 111, 129); text-align: left;" colspan="10">PERFIL REFORZADO:
+                <th style="background-color: #E07272; text-align: left;" colspan="10">PERFIL REFORZADO:
                   <span style="font-weight: normal;">Propiedades geométricas</span>
                 </th>
               </tr>
@@ -542,7 +623,7 @@
         <div class="table-responsive">
           <!-- SOLICITACIONES -->
           <table class="table table-bordered text-end table-nonfluid" id="tablaESF" style="display:none;">
-            <thead style="text-align: center; background-color: #a5040484;" class="table-light">
+            <thead style="text-align: center; background-color: #E07272;" class="table-light">
               <tr>
                 <th style="text-align: left;" colspan="5"> TENSIONES Y FLECHAS </th>
                 <th style="text-align: center;" colspan="4"> ELASTICO </th>
@@ -677,6 +758,11 @@
 
 
 
+  <!-- Solo en el PDF: dibujo del perfil -->
+  <div id="bloqueDibujoImpresion" class="d-none d-print-block mx-3">
+    <img id="imgDibujoImpresion" alt="Dibujo del perfil">
+  </div>
+
   <div>
     <div id="canvasWindow" class="floating-window">
       <div class="resize-handle" aria-hidden="true"></div>
@@ -778,6 +864,7 @@
   <script src="scripts/perfilesREHAB.js"> </script>
   <script src="scripts/main.js"> </script>
   <script defer src="scripts/dibujo.js"> </script>
+  <script defer src="scripts/exportar.js"> </script>
 
 
   <script>
@@ -966,6 +1053,9 @@
       const form = document.getElementById('configForm');
       // Se valida al teclear ('input') y al salir del campo o pulsar Intro ('change')
       function procesaFormulario(e) {
+        // Primero se muestran las cajas del refuerzo elegido, para que se puedan corregir sus datos
+        // aunque alguno no sea valido (p. ej. al elegir Platabanda con el espesor vacio)
+        setRefuerzo();
         const refSel = document.querySelector('input[name="Refuerzo"]:checked').value;
         const invalidos = Array.from(form.elements).filter(el =>
           el.willValidate && !el.checkValidity() &&
@@ -993,7 +1083,6 @@
 
         const data = new FormData(form);
         callBackGForm(data);
-        setRefuerzo()
       }
       form.addEventListener('input', procesaFormulario);
       form.addEventListener('change', procesaFormulario);

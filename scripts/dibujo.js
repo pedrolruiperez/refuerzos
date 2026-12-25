@@ -405,6 +405,7 @@ function Dibuja_Derecha(ctx, d) {
     }
   }
   if (Refuerzo == 3) { Dibuja_Platabanda(ctx, K, Cx, Cy, p3.H, p3.B, COLOR_REFUER, 2, 0, 0); }
+  ctx.capa = "COTAS";             // cdg y cotas: capa COTAS del DXF
   if (Refuerzo != 1) { Dibuja_CDG(ctx, K, Cx, Cy, cdg_Y, "#000000", 0, 0); }
 
   // ***** Cotas del cdg y del brazo del momento plastico *****
@@ -418,6 +419,13 @@ function Dibuja_Derecha(ctx, d) {
   Dibuja_Linea(ctx, K, 0.95 * x_cdg, Cy + h_p1 - 10 * h_p / 2 + 12 / K, 0.95 * x_cdg, Cy + h_p1, "#000000", 1, 0, 0);
   Dibuja_Linea(ctx, K, 0.95 * x_cdg - 5 / K, Cy + h_p1 - 10 * h_p, 0.95 * x_cdg + 5 / K, Cy + h_p1 - 10 * h_p, "#000000", 1, 0, 0);
   Dibuja_Linea(ctx, K, 0.95 * x_cdg - 5 / K, Cy + h_p1, 0.95 * x_cdg + 5 / K, Cy + h_p1, "#000000", 1, 0, 0);
+
+  // Ticks a 45 grados en los extremos de las cotas (del largo de las rayitas horizontales, 10 px)
+  const tick = 5 / K / Math.SQRT2;
+  [[-0.95 * x_cdg, Cy + h_p1], [-0.95 * x_cdg, Cy + 10 * cdg_Y],
+   [0.95 * x_cdg, Cy + h_p1 - 10 * h_p], [0.95 * x_cdg, Cy + h_p1]].forEach(([x, y]) =>
+    Dibuja_Linea(ctx, K, x - tick, y - tick, x + tick, y + tick, "#000000", 1, 0, 0));
+  ctx.capa = "TENSIONES";
   ctx.restore();
 
   // Textos de las cotas
@@ -519,7 +527,16 @@ function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1
   const ctx = canvas.getContext("2d");
   ctx.resetTransform();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  Pinta_Dibujo(ctx, canvas.width, canvas.height, window._ultimosArgs);
+  ctx.resetTransform();
+}
 
+
+// Pinta el dibujo completo en cualquier contexto de dibujo (el canvas de la pantalla,
+// un canvas auxiliar para el PDF o el grabador del DXF), con un tamano W x H en px.
+// Devuelve K (px por mm de la geometria)
+function Pinta_Dibujo(ctx, W, H, args) {
+  const [Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1, fy_2, fy_3, Tens_T, h_p] = args;
   const [T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Tm1, Tm2, Ti] = Tens_T;
 
   // Canto y ancho del refuerzo (0 si no hay)
@@ -534,26 +551,26 @@ function redraw(Refuerzo, perf_1, perf_p1, perf_2, perf_p2, perf_p3, cdg_Y, fy_1
   const Cy = (h_ref - perf_p1.H) / 2;
 
   // Escala de la geometria (K) y de las tensiones (Kt)
-  const Kh = 2 * canvas.width * 0.90 / N_COL / b_max;
-  const Kv = canvas.height * 0.90 / h_max;
+  const Kh = 2 * W * 0.90 / N_COL / b_max;
+  const Kv = H * 0.90 / h_max;
   const K = Math.min(Kv, Kh);
 
   const fy = Math.max(fy_1, fy_2 * (Refuerzo == 2), fy_3 * (Refuerzo == 3));
   let Kt = Math.abs(Math.min(T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Ti, Tm1, Tm2, fy));
   Kt = Math.max(T_t_i_S, T_t_i_M, T_t_i_I, T_t_f_S, T_t_f_M, T_t_f_I, Ts, Ti, Tm1, Tm2, fy, Kt);
-  Kt = 0.80 * (canvas.width * 1.50 / N_COL / K - b_max / 2) / Kt;
+  Kt = 0.80 * (W * 1.50 / N_COL / K - b_max / 2) / Kt;
 
   const d = {
-    W: canvas.width, H: canvas.height, K, Kt, Cx, Cy,
+    W, H, K, Kt, Cx, Cy,
     Refuerzo, perf_1, perf_2, p1: perf_p1, p2: perf_p2, p3: perf_p3,
     cdg_Y, fy_1, fy_ref, h_p, h_ref,
     T_t_i_S, T_t_i_I, Ts, Tm1, Tm2, Ti
   };
 
+  ctx.capa = "TENSIONES";        // capa del DXF por defecto (el canvas ignora esta propiedad)
   Dibuja_Izquierda(ctx, d);
   Dibuja_Derecha(ctx, d);
-
-  ctx.resetTransform();
+  return K;
 }
 
 
